@@ -1,0 +1,2661 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumière — Accompagnement & Prévention</title>
+<meta name="description" content="Un outil d'accompagnement et de soutien au quotidien : exercices de respiration, affirmations positives, contacts d'urgence et suivi personnel.">
+<meta name="theme-color" content="#5C8B6A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lumière">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage: #5C8B6A;
+  --sage-light: #8BB89A;
+  --sage-pale: #EEF5F0;
+  --sage-deep: #3D6B4F;
+  --teal: #4A8B8A;
+  --teal-light: #7BB5B4;
+  --teal-pale: #EAF4F4;
+  --warm: #C17A52;
+  --warm-pale: #FBF1EB;
+  --amber: #D4943A;
+  --amber-pale: #FDF5E8;
+  --red: #C85A5A;
+  --red-pale: #FDEAEA;
+  --bg: #F8FAF8;
+  --bg-card: #FFFFFF;
+  --text: #2C3A30;
+  --text-muted: #6B7D70;
+  --text-light: #9BAA9F;
+  --border: #DCE8DE;
+  --shadow: 0 2px 16px rgba(60,100,70,0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xl: 24px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+h1, h2, h3 { font-family: 'Lora', serif; }
+
+/* ===== EMERGENCY BANNER ===== */
+#emergency-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: var(--red);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 12px rgba(200,90,90,0.3);
+}
+.emergency-title { font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
+.emergency-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.emergency-btn {
+  background: #fff;
+  color: var(--red);
+  border: none;
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.emergency-btn:hover { transform: scale(1.03); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.emergency-btn.secondary {
+  background: rgba(255,255,255,0.2);
+  color: #fff;
+  border: 1.5px solid rgba(255,255,255,0.5);
+}
+.emergency-close {
+  background: none; border: none; color: #fff; font-size: 18px;
+  cursor: pointer; padding: 4px; opacity: 0.7; line-height: 1;
+}
+.emergency-close:hover { opacity: 1; }
+
+/* ===== LAYOUT ===== */
+#app-wrapper {
+  padding-top: 58px;
+  padding-bottom: 90px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.screen { display: none; padding: 20px 16px; animation: fadeIn 0.3s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ===== BOTTOM NAV ===== */
+#bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  z-index: 100;
+  padding: 6px 0 env(safe-area-inset-bottom);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.06);
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 2px; padding: 6px 12px; cursor: pointer;
+  color: var(--text-light); transition: color 0.2s;
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.4px; border: none; background: none;
+  font-family: 'Nunito', sans-serif;
+  flex: 1;
+}
+.nav-item svg { width: 22px; height: 22px; stroke-width: 1.8; }
+.nav-item.active { color: var(--sage); }
+.nav-item.active svg { stroke-width: 2.2; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-family: 'Lora', serif;
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+
+/* ===== MOOD SCALE ===== */
+.mood-scale { display: flex; gap: 4px; justify-content: space-between; margin: 12px 0; }
+.mood-btn {
+  flex: 1; aspect-ratio: 1; border-radius: 8px;
+  border: 2px solid transparent; cursor: pointer;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+.mood-btn:hover { transform: scale(1.08); }
+.mood-btn.selected { border-color: currentColor; transform: scale(1.1); }
+.mood-1, .mood-2 { color: #C85A5A; background: #FDEAEA; }
+.mood-3, .mood-4 { color: #C27A40; background: #FBF1EB; }
+.mood-5, .mood-6 { color: #C2A030; background: #FDF5E8; }
+.mood-7, .mood-8 { color: #5C8B6A; background: #EEF5F0; }
+.mood-9, .mood-10 { color: #4A8B8A; background: #EAF4F4; }
+.mood-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-light); margin-top: 4px; }
+
+/* ===== MOOD HISTORY ===== */
+.mood-history { display: flex; gap: 6px; align-items: flex-end; height: 60px; }
+.mood-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.mood-bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.3s; }
+.mood-bar-label { font-size: 9px; color: var(--text-light); }
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: 50px; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px;
+  border: none; transition: all 0.2s; text-decoration: none;
+}
+.btn-primary { background: var(--sage); color: #fff; }
+.btn-primary:hover { background: var(--sage-deep); transform: translateY(-1px); }
+.btn-secondary { background: var(--sage-pale); color: var(--sage-deep); border: 1px solid var(--border); }
+.btn-secondary:hover { background: #e4efe6; }
+.btn-full { width: 100%; }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+
+/* ===== FORM ELEMENTS ===== */
+textarea, input[type="text"] {
+  width: 100%; padding: 12px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif; font-size: 14px; color: var(--text);
+  background: var(--bg); resize: vertical; transition: border-color 0.2s;
+  line-height: 1.6;
+}
+textarea:focus, input[type="text"]:focus {
+  outline: none; border-color: var(--sage-light);
+  background: #fff;
+}
+textarea { min-height: 100px; }
+select {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'Nunito', sans-serif; font-size: 14px;
+  background: var(--bg); color: var(--text); cursor: pointer;
+}
+label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+
+/* ===== ALERT BOX ===== */
+.alert {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px; margin-bottom: 14px;
+  font-size: 13.5px; line-height: 1.5;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.alert-warning { background: var(--amber-pale); border-left: 3px solid var(--amber); color: #7A5A20; }
+.alert-danger { background: var(--red-pale); border-left: 3px solid var(--red); color: #7A2020; }
+.alert-info { background: var(--teal-pale); border-left: 3px solid var(--teal); color: #1E5555; }
+.alert-success { background: var(--sage-pale); border-left: 3px solid var(--sage); color: var(--sage-deep); }
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+/* ===== BREATHING EXERCISE ===== */
+#breath-circle {
+  width: 160px; height: 160px; border-radius: 50%;
+  background: var(--sage);
+  margin: 20px auto;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-family: 'Lora', serif; font-size: 16px;
+  text-align: center; transition: transform 0.05s linear;
+  box-shadow: 0 0 0 0 rgba(92,139,106,0.3);
+  cursor: pointer;
+}
+#breath-instruction { text-align: center; font-size: 22px; font-weight: 700; color: var(--sage-deep); margin-bottom: 4px; font-family: 'Lora', serif; }
+#breath-count { text-align: center; font-size: 44px; font-weight: 800; color: var(--sage); line-height: 1; }
+#breath-phase { text-align: center; font-size: 13px; color: var(--text-muted); margin-top: 4px; letter-spacing: 1px; text-transform: uppercase; }
+.breath-controls { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+
+/* ===== JOURNAL ENTRIES ===== */
+.journal-entry {
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 14px; margin-bottom: 10px;
+}
+.journal-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.journal-entry-date { font-size: 11px; color: var(--text-light); font-weight: 600; }
+.journal-entry-mood { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 50px; }
+.journal-entry-text { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+.journal-entry-delete { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 16px; padding: 2px; }
+
+/* ===== EXERCISE CARDS ===== */
+.exercise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.exercise-card {
+  background: var(--bg-card); border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 16px 14px; cursor: pointer; transition: all 0.2s;
+  text-align: center;
+}
+.exercise-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+.exercise-icon { font-size: 28px; margin-bottom: 8px; }
+.exercise-name { font-weight: 700; font-size: 13px; color: var(--text); margin-bottom: 4px; }
+.exercise-desc { font-size: 11px; color: var(--text-muted); }
+
+/* ===== PROJETS ===== */
+.project-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.project-item:last-child { border-bottom: none; }
+.project-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--sage-light); cursor: pointer;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; margin-top: 2px;
+}
+.project-check.done { background: var(--sage); border-color: var(--sage); color: #fff; }
+.project-text { font-size: 14px; flex: 1; }
+.project-delete { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 16px; }
+
+/* ===== CONTACTS ===== */
+.contact-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.contact-item:last-child { border-bottom: none; }
+.contact-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--sage-pale); color: var(--sage-deep);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 16px; flex-shrink: 0;
+}
+.contact-info { flex: 1; }
+.contact-name { font-weight: 700; font-size: 14px; }
+.contact-role { font-size: 12px; color: var(--text-muted); }
+.contact-call {
+  background: var(--sage); color: #fff;
+  border: none; border-radius: 50px;
+  padding: 8px 14px; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: 'Nunito', sans-serif; white-space: nowrap;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* ===== RAISON D'ÊTRE ===== */
+.raison-badge {
+  display: inline-block;
+  background: var(--sage-pale);
+  color: var(--sage-deep);
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-size: 13px; font-weight: 600;
+  margin: 4px; cursor: pointer;
+  border: 1.5px solid transparent; transition: all 0.2s;
+}
+.raison-badge:hover, .raison-badge.selected { border-color: var(--sage); background: var(--sage); color: #fff; }
+
+/* ===== EVALUATION ===== */
+.eval-item { margin-bottom: 18px; }
+.eval-label { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+.eval-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.eval-opt {
+  padding: 7px 14px; border-radius: 50px;
+  border: 1.5px solid var(--border);
+  font-size: 13px; cursor: pointer; font-family: 'Nunito', sans-serif;
+  background: var(--bg); color: var(--text-muted); transition: all 0.2s;
+}
+.eval-opt:hover { border-color: var(--sage-light); }
+.eval-opt.selected { border-color: var(--sage); background: var(--sage-pale); color: var(--sage-deep); font-weight: 700; }
+.eval-opt.danger.selected { border-color: var(--red); background: var(--red-pale); color: var(--red); }
+
+/* ===== SECTION HEADERS ===== */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.section-header h2 { font-family: 'Lora', serif; font-size: 20px; color: var(--text); }
+.section-subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+
+/* ===== TABS ===== */
+.tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 10px; padding: 4px; margin-bottom: 18px; }
+.tab {
+  flex: 1; padding: 8px; border-radius: 8px;
+  border: none; cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-size: 12px; font-weight: 600; transition: all 0.2s;
+  background: none; color: var(--text-muted);
+}
+.tab.active { background: #fff; color: var(--sage-deep); box-shadow: 0 1px 6px rgba(0,0,0,0.08); }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  display: none; align-items: center; justify-content: center;
+  z-index: 2000; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: var(--radius-xl);
+  padding: 28px; width: 100%; max-width: 400px;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+.modal h3 { font-family: 'Lora', serif; font-size: 20px; margin-bottom: 16px; }
+.modal-close { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted); margin-top: -4px; }
+
+/* ===== CHIPS ===== */
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 50px; font-size: 12px; font-weight: 600; }
+.chip-green { background: var(--sage-pale); color: var(--sage-deep); }
+.chip-red { background: var(--red-pale); color: var(--red); }
+.chip-amber { background: var(--amber-pale); color: #7A5A20; }
+
+/* ===== MEMORIES ===== */
+.memory-item {
+  background: linear-gradient(135deg, var(--sage-pale) 0%, var(--teal-pale) 100%);
+  border-radius: var(--radius);
+  padding: 16px; margin-bottom: 10px;
+  position: relative;
+}
+.memory-emoji { font-size: 24px; margin-bottom: 8px; display: block; }
+.memory-text { font-size: 14px; color: var(--text); line-height: 1.6; font-style: italic; }
+.memory-delete { position: absolute; top: 12px; right: 12px; background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 16px; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-wrap { background: var(--bg); border-radius: 50px; height: 8px; overflow: hidden; margin-bottom: 6px; }
+.progress-bar { height: 100%; border-radius: 50px; background: var(--sage); transition: width 0.5s ease; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ===== WELCOME CARD ===== */
+.welcome-wave { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+.welcome-name { font-family: 'Lora', serif; font-size: 24px; color: var(--text); margin-bottom: 2px; }
+.welcome-date { font-size: 12px; color: var(--text-light); }
+
+/* ===== PLAN ACTIVITE ===== */
+.activity-item {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.activity-item:last-child { border-bottom: none; }
+.activity-time { font-size: 11px; color: var(--text-light); font-weight: 700; white-space: nowrap; padding-top: 2px; min-width: 40px; }
+.activity-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sage-light); margin-top: 5px; flex-shrink: 0; }
+.activity-name { font-size: 14px; font-weight: 600; }
+.activity-desc { font-size: 12px; color: var(--text-muted); }
+
+/* ===== IKIGAI ===== */
+.ikigai-section { background: var(--sage-pale); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; }
+.ikigai-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; color: var(--sage-deep); margin-bottom: 6px; }
+.ikigai-text { font-size: 14px; color: var(--text); }
+
+/* ===== HIDDEN ===== */
+.hidden { display: none !important; }
+
+/* ===== PROFILE AVATAR ===== */
+.profile-avatar-lg {
+  width: 72px; height: 72px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Lora', serif; font-size: 26px; font-weight: 600;
+  flex-shrink: 0; border: 3px solid #fff;
+  box-shadow: 0 4px 16px rgba(92,139,106,0.25);
+}
+.profile-avatar-sm {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Lora', serif; font-size: 17px; font-weight: 600;
+  flex-shrink: 0; cursor: pointer; transition: transform 0.2s;
+  border: 2px solid rgba(255,255,255,0.5);
+}
+.profile-avatar-sm:hover { transform: scale(1.08); }
+.affirmation-banner {
+  background: linear-gradient(120deg, var(--sage-deep) 0%, var(--teal) 100%);
+  border-radius: var(--radius);
+  padding: 18px 20px; margin-bottom: 16px;
+  color: #fff;
+}
+.affirmation-banner-name { font-size: 13px; opacity: 0.8; margin-bottom: 2px; }
+.affirmation-banner-text { font-family: 'Lora', serif; font-size: 17px; font-style: italic; line-height: 1.5; }
+.force-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--sage-pale); color: var(--sage-deep);
+  border-radius: 50px; padding: 6px 14px;
+  font-size: 13px; font-weight: 600; margin: 4px; cursor: pointer;
+  border: 1.5px solid transparent; transition: all 0.2s;
+}
+.force-badge:hover, .force-badge.selected { background: var(--sage); color: #fff; border-color: var(--sage-deep); }
+.portrait-section { margin-bottom: 18px; }
+.portrait-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.portrait-content { font-size: 14px; color: var(--text); line-height: 1.7; }
+.streak-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--amber-pale); color: #7A5A10; padding: 8px 16px; border-radius: 50px; font-size: 14px; font-weight: 700; }
+.letter-area { background: var(--warm-pale); border: none; border-radius: var(--radius-sm); padding: 14px; font-family: 'Lora', serif; font-style: italic; color: var(--text); font-size: 14px; line-height: 1.8; resize: vertical; width: 100%; min-height: 100px; }
+.letter-area:focus { outline: 2px solid var(--sage-light); }
+</style>
+</head>
+<body>
+
+<!-- Emergency Banner -->
+<div id="emergency-bar">
+  <div>
+    <div class="emergency-title">🆘 Aide immédiate disponible 24h/24</div>
+  </div>
+  <div class="emergency-btns">
+    <a href="tel:3114" class="emergency-btn">📞 3114 — Prévention suicide</a>
+    <a href="tel:15" class="emergency-btn secondary">⚡ SAMU — 15</a>
+    <button class="emergency-btn secondary" onclick="openMonProche()">👤 Mon proche</button>
+    <button class="emergency-btn secondary" onclick="showModal('modal-profile')" id="bar-moi-btn" style="padding:4px 10px;">
+      <span id="bar-avatar" style="width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.25);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">🌟</span>
+      <span id="bar-moi-label">Moi</span>
+    </button>
+  </div>
+  <button class="emergency-close" onclick="toggleBar()" title="Réduire">▲</button>
+</div>
+
+<div id="app-wrapper">
+
+<!-- ===== ACCUEIL ===== -->
+<div class="screen active" id="screen-home">
+
+  <!-- Bannière de bienvenue personnalisée -->
+  <div id="home-profile-banner" style="display:flex; align-items:center; gap:14px; margin-bottom:20px;">
+    <div id="home-avatar" class="profile-avatar-lg" style="background:linear-gradient(135deg,var(--sage),var(--teal)); color:#fff; cursor:pointer;" onclick="showModal('modal-profile')" title="Mon profil">🌟</div>
+    <div style="flex:1;">
+      <div class="welcome-wave" id="home-greeting-top">Bonjour 🌿</div>
+      <div class="welcome-name" id="display-name">Comment vous sentez-vous ?</div>
+      <div class="welcome-date" id="display-date"></div>
+    </div>
+  </div>
+
+  <!-- Affirmation personnelle (visible si définie) -->
+  <div id="home-affirmation" class="hidden affirmation-banner">
+    <div class="affirmation-banner-name" id="home-affirmation-label">Mon affirmation du moment</div>
+    <div class="affirmation-banner-text" id="home-affirmation-text"></div>
+  </div>
+
+  <!-- Humeur du jour -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--sage-pale); font-size:18px;">💚</span>
+      Mon état émotionnel du moment
+    </div>
+    <div class="mood-scale" id="mood-scale">
+      <button class="mood-btn mood-1" onclick="selectMood(1)" title="Très difficile">1</button>
+      <button class="mood-btn mood-2" onclick="selectMood(2)" title="Difficile">2</button>
+      <button class="mood-btn mood-3" onclick="selectMood(3)" title="Pénible">3</button>
+      <button class="mood-btn mood-4" onclick="selectMood(4)" title="Fatigué">4</button>
+      <button class="mood-btn mood-5" onclick="selectMood(5)" title="Passable">5</button>
+      <button class="mood-btn mood-6" onclick="selectMood(6)" title="Correct">6</button>
+      <button class="mood-btn mood-7" onclick="selectMood(7)" title="Bien">7</button>
+      <button class="mood-btn mood-8" onclick="selectMood(8)" title="Très bien">8</button>
+      <button class="mood-btn mood-9" onclick="selectMood(9)" title="Excellent">9</button>
+      <button class="mood-btn mood-10" onclick="selectMood(10)" title="Épanoui">10</button>
+    </div>
+    <div class="mood-labels"><span>Très difficile</span><span>Épanoui</span></div>
+    <div id="mood-feedback" style="margin-top:12px; font-size:13.5px; color:var(--text-muted); min-height:20px; font-style:italic;"></div>
+  </div>
+
+  <!-- Alerte si état bas -->
+  <div id="home-alert" class="hidden"></div>
+
+  <!-- Historique -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--teal-pale);">📈</span>
+      Historique — 7 derniers jours
+    </div>
+    <div class="mood-history" id="mood-history-chart"></div>
+    <div style="display:flex; justify-content:space-between; margin-top:6px;">
+      <span style="font-size:10px; color:var(--text-light);">7 jours</span>
+      <span style="font-size:10px; color:var(--text-light);">Aujourd'hui</span>
+    </div>
+  </div>
+
+  <!-- Raccourcis -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+    <div class="card" onclick="goTo('exercices')" style="cursor:pointer; text-align:center; padding:16px;">
+      <div style="font-size:26px; margin-bottom:6px;">🌬️</div>
+      <div style="font-size:13px; font-weight:700; color:var(--text);">Exercices</div>
+      <div style="font-size:11px; color:var(--text-muted);">Respirer, se détendre</div>
+    </div>
+    <div class="card" onclick="goTo('journal')" style="cursor:pointer; text-align:center; padding:16px;">
+      <div style="font-size:26px; margin-bottom:6px;">📓</div>
+      <div style="font-size:13px; font-weight:700; color:var(--text);">Journal</div>
+      <div style="font-size:11px; color:var(--text-muted);">Écrire mes pensées</div>
+    </div>
+  </div>
+
+  <!-- Citation du jour -->
+  <div class="card" style="background:linear-gradient(135deg, var(--sage-pale), var(--teal-pale)); border-color:var(--sage-light);">
+    <div style="font-family:'Lora', serif; font-style:italic; font-size:15px; color:var(--sage-deep); line-height:1.7;" id="daily-quote"></div>
+    <div style="font-size:11px; color:var(--text-muted); margin-top:10px;" id="daily-quote-author"></div>
+  </div>
+</div>
+
+<!-- ===== ÉVALUATION ===== -->
+<div class="screen" id="screen-eval">
+  <div class="section-header">
+    <h2>Auto-évaluation</h2>
+    <span class="chip chip-green">Confidentiel</span>
+  </div>
+  <p class="section-subtitle">Répondez honnêtement. Ces informations restent sur votre appareil et vous aident à mieux vous connaître.</p>
+
+  <div class="card">
+    <div class="eval-item">
+      <div class="eval-label">😴 Qualité du sommeil cette nuit</div>
+      <div class="eval-options">
+        <button class="eval-opt" onclick="setEval('sommeil','bon')">Bien dormi</button>
+        <button class="eval-opt" onclick="setEval('sommeil','moyen')">Agité</button>
+        <button class="eval-opt danger" onclick="setEval('sommeil','mauvais')">Très mal dormi</button>
+        <button class="eval-opt danger" onclick="setEval('sommeil','pas')">Pas dormi</button>
+      </div>
+    </div>
+
+    <div class="eval-item">
+      <div class="eval-label">🍽️ Alimentation aujourd'hui</div>
+      <div class="eval-options">
+        <button class="eval-opt" onclick="setEval('aliment','bien')">Bien mangé</button>
+        <button class="eval-opt" onclick="setEval('aliment','peu')">Peu d'appétit</button>
+        <button class="eval-opt danger" onclick="setEval('aliment','rien')">Pas mangé</button>
+      </div>
+    </div>
+
+    <div class="eval-item">
+      <div class="eval-label">👥 Contact social aujourd'hui</div>
+      <div class="eval-options">
+        <button class="eval-opt" onclick="setEval('social','oui')">Oui, agréable</button>
+        <button class="eval-opt" onclick="setEval('social','peu')">Peu de contacts</button>
+        <button class="eval-opt danger" onclick="setEval('social','isole')">Je me suis isolé(e)</button>
+      </div>
+    </div>
+
+    <div class="eval-item">
+      <div class="eval-label">💭 Pensées aujourd'hui</div>
+      <div class="eval-options">
+        <button class="eval-opt" onclick="setEval('pensees','positives')">Plutôt positives</button>
+        <button class="eval-opt" onclick="setEval('pensees','neutres')">Neutres</button>
+        <button class="eval-opt danger" onclick="setEval('pensees','noires')">Pensées sombres</button>
+        <button class="eval-opt danger" onclick="setEval('pensees','suicidaires')">Pensées suicidaires</button>
+      </div>
+    </div>
+
+    <div class="eval-item">
+      <div class="eval-label">⚡ Niveau d'énergie</div>
+      <div class="eval-options">
+        <button class="eval-opt" onclick="setEval('energie','haute')">Énergique</button>
+        <button class="eval-opt" onclick="setEval('energie','normale')">Normal</button>
+        <button class="eval-opt danger" onclick="setEval('energie','basse')">Très fatigué(e)</button>
+        <button class="eval-opt danger" onclick="setEval('energie','epuise')">Épuisé(e)</button>
+      </div>
+    </div>
+
+    <div class="eval-item">
+      <div class="eval-label">🔮 Espoir pour demain</div>
+      <div class="eval-options">
+        <button class="eval-opt" onclick="setEval('espoir','oui')">Oui, j'ai espoir</button>
+        <button class="eval-opt" onclick="setEval('espoir','un-peu')">Un peu</button>
+        <button class="eval-opt danger" onclick="setEval('espoir','peu')">Très peu</button>
+        <button class="eval-opt danger" onclick="setEval('espoir','non')">Aucun espoir</button>
+      </div>
+    </div>
+
+    <div id="eval-alert" style="margin-top:10px;"></div>
+
+    <button class="btn btn-primary btn-full" onclick="saveEval()" style="margin-top:14px;">
+      ✓ Enregistrer mon évaluation
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--amber-pale);">⚠️</span>
+      Signaux à reconnaître
+    </div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Certains signaux méritent une attention immédiate. Confiez-vous à un Être Humain de confiance si vous reconnaissez plusieurs de ces signes :</p>
+    <div id="warning-signs-list"></div>
+  </div>
+</div>
+
+<!-- ===== JOURNAL ===== -->
+<div class="screen" id="screen-journal">
+  <div class="section-header">
+    <h2>Journal de bord</h2>
+    <span class="chip chip-green">Privé 🔒</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--warm-pale);">✍️</span>
+      Écrire une pensée
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Humeur actuelle</label>
+      <div class="mood-scale" id="journal-mood-scale" style="margin-bottom:0;">
+        <button class="mood-btn mood-1" onclick="selectJournalMood(1)">1</button>
+        <button class="mood-btn mood-2" onclick="selectJournalMood(2)">2</button>
+        <button class="mood-btn mood-3" onclick="selectJournalMood(3)">3</button>
+        <button class="mood-btn mood-4" onclick="selectJournalMood(4)">4</button>
+        <button class="mood-btn mood-5" onclick="selectJournalMood(5)">5</button>
+        <button class="mood-btn mood-6" onclick="selectJournalMood(6)">6</button>
+        <button class="mood-btn mood-7" onclick="selectJournalMood(7)">7</button>
+        <button class="mood-btn mood-8" onclick="selectJournalMood(8)">8</button>
+        <button class="mood-btn mood-9" onclick="selectJournalMood(9)">9</button>
+        <button class="mood-btn mood-10" onclick="selectJournalMood(10)">10</button>
+      </div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>Mes pensées du moment</label>
+      <textarea id="journal-text" placeholder="Exprimez librement ce que vous ressentez… Il n'y a pas de bonne ou mauvaise façon d'écrire ici. Tout ce que vous écrivez reste sur votre appareil."></textarea>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveJournalEntry()">💾 Enregistrer cette entrée</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--sage-pale);">📚</span>
+      Mes entrées précédentes
+    </div>
+    <div id="journal-entries-list">
+      <p style="font-size:13px; color:var(--text-light); text-align:center; padding:20px 0;">Vos pensées apparaîtront ici…</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXERCICES ===== -->
+<div class="screen" id="screen-exercices">
+  <div class="section-header">
+    <h2>Exercices & Bien-être</h2>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchExTab('respiration', this)">🌬️ Respiration</button>
+    <button class="tab" onclick="switchExTab('relaxation', this)">🧘 Relaxation</button>
+    <button class="tab" onclick="switchExTab('memoires', this)">✨ Souvenirs</button>
+  </div>
+
+  <!-- Respiration -->
+  <div id="ex-respiration">
+    <div class="card">
+      <div style="text-align:center; margin-bottom:10px;">
+        <div id="breath-instruction">Prêt à commencer ?</div>
+        <div id="breath-count" style="color:var(--text-light);">—</div>
+        <div id="breath-phase">Choisissez un rythme</div>
+      </div>
+      <div id="breath-circle">
+        <span>Commencer</span>
+      </div>
+      <div class="breath-controls">
+        <button class="btn btn-sm btn-secondary" onclick="startBreath(4,4,4,4)" style="text-align:center;">4-4-4-4<br><small style="font-weight:400">Carré</small></button>
+        <button class="btn btn-sm btn-secondary" onclick="startBreath(4,7,8,0)" style="text-align:center;">4-7-8<br><small style="font-weight:400">Calmant</small></button>
+        <button class="btn btn-sm btn-secondary" onclick="startBreath(6,0,6,0)" style="text-align:center;">6-6<br><small style="font-weight:400">Cohérence</small></button>
+        <button class="btn btn-sm btn-secondary" onclick="startBreath(4,16,8,0)" style="text-align:center; border-color:var(--sage); color:var(--sage-deep);">4-16-8<br><small style="font-weight:400">Conscience ✨</small></button>
+        <button class="btn btn-sm btn-secondary" onclick="stopBreath()" style="text-align:center;">⏹<br><small style="font-weight:400">Arrêter</small></button>
+      </div>
+
+      <!-- Description rythme actif -->
+      <div id="breath-rhythm-info" style="margin-top:12px; padding:10px 14px; background:var(--teal-pale); border-radius:var(--radius-sm); font-size:12px; color:#1E5555; display:none; line-height:1.6;"></div>
+
+      <div style="margin-top:14px; padding:14px; background:var(--sage-pale); border-radius:var(--radius-sm);">
+        <p style="font-size:12px; color:var(--sage-deep); line-height:1.7;">
+          <strong>Conseil :</strong> La respiration consciente active le système nerveux parasympathique, réduisant le stress et les pensées envahissantes. Pratiquez <strong>20 respirations</strong> — ou autant que vous le souhaitez — de la respiration consciente au quotidien pour détendre les muscles et ramener le calme et la sérénité.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Relaxation -->
+  <div id="ex-relaxation" class="hidden">
+    <div class="exercise-grid">
+      <div class="exercise-card" onclick="openExercise('scan')">
+        <div class="exercise-icon">🧘</div>
+        <div class="exercise-name">Scan corporel</div>
+        <div class="exercise-desc">5 min — relâcher les tensions</div>
+      </div>
+      <div class="exercise-card" onclick="openExercise('5sens')">
+        <div class="exercise-icon">👁️</div>
+        <div class="exercise-name">5 sens</div>
+        <div class="exercise-desc">Ancrage dans le présent</div>
+      </div>
+      <div class="exercise-card" onclick="openExercise('pensee-positive')">
+        <div class="exercise-icon">🌟</div>
+        <div class="exercise-name">Pensée positive</div>
+        <div class="exercise-desc">Reformuler ses pensées</div>
+      </div>
+      <div class="exercise-card" onclick="openExercise('gratitude')">
+        <div class="exercise-icon">🙏</div>
+        <div class="exercise-name">Gratitude</div>
+        <div class="exercise-desc">3 choses belles aujourd'hui</div>
+      </div>
+    </div>
+    <div class="card" id="exercise-content" style="display:none;">
+      <div id="exercise-body"></div>
+      <button class="btn btn-secondary btn-sm" onclick="closeExercise()" style="margin-top:14px;">← Retour</button>
+    </div>
+  </div>
+
+  <!-- Souvenirs positifs -->
+  <div id="ex-memoires" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--amber-pale);">✨</span>
+        Ajouter un souvenir positif
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Choisir une émotion</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          <button class="raison-badge" onclick="selectMemEmoji(this,'😊')">😊 Joie</button>
+          <button class="raison-badge" onclick="selectMemEmoji(this,'❤️')">❤️ Amour</button>
+          <button class="raison-badge" onclick="selectMemEmoji(this,'🌿')">🌿 Calme</button>
+          <button class="raison-badge" onclick="selectMemEmoji(this,'🏆')">🏆 Fierté</button>
+          <button class="raison-badge" onclick="selectMemEmoji(this,'🌊')">🌊 Paix</button>
+          <button class="raison-badge" onclick="selectMemEmoji(this,'🎵')">🎵 Légèreté</button>
+        </div>
+      </div>
+      <textarea id="memory-text" placeholder="Décrivez ce souvenir qui vous fait du bien… Un lieu, un Être Humain, un moment particulier qui vous apporte de la chaleur quand vous y pensez." style="min-height:80px;"></textarea>
+      <button class="btn btn-primary btn-full" onclick="saveMemory()" style="margin-top:10px;">✨ Garder ce souvenir</button>
+    </div>
+    <div id="memories-list"></div>
+  </div>
+
+  <!-- ===== AFFIRMATIONS POSITIVES ===== -->
+  <div id="ex-affirmations" style="padding-bottom:8px;">
+    <div class="card" style="background:linear-gradient(135deg, var(--sage-deep) 0%, var(--teal) 100%); border:none; color:#fff;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+        <span style="font-size:22px;">💫</span>
+        <span style="font-family:'Lora',serif; font-size:17px; font-weight:600;">Affirmations positives</span>
+      </div>
+      <p style="font-size:12.5px; opacity:0.88; line-height:1.6; font-style:italic;">
+        C'est l'imagination qui gagne toujours face à la volonté.<br>
+        Il est nécessaire que tu choisisses des affirmations du type :
+      </p>
+    </div>
+
+    <div id="affirmations-list" style="margin-top:4px;"></div>
+
+    <!-- Affirmation active mise en valeur -->
+    <div id="affirmation-display" class="hidden" style="margin-top:14px;">
+      <div style="background:linear-gradient(120deg, var(--sage-pale), var(--teal-pale)); border-radius:var(--radius); padding:22px 20px; text-align:center; border:1px solid var(--sage-light);">
+        <div style="font-size:30px; margin-bottom:12px;" id="affirmation-icon">💚</div>
+        <div style="font-family:'Lora',serif; font-size:17px; font-style:italic; color:var(--sage-deep); line-height:1.7;" id="affirmation-active-text"></div>
+        <div style="margin-top:16px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="repeatAffirmation()">🔁 Répéter</button>
+          <button class="btn btn-secondary btn-sm" onclick="nextAffirmation()">Suivante →</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeAffirmation()">✕ Fermer</button>
+        </div>
+      </div>
+      <!-- Compteur de répétitions -->
+      <div style="text-align:center; margin-top:10px;">
+        <span id="affirmation-count-display" style="font-size:12px; color:var(--text-muted);"></span>
+      </div>
+    </div>
+
+    <!-- Bouton tout lire -->
+    <button class="btn btn-primary btn-full" onclick="startAffirmations()" style="margin-top:10px;">
+      ✨ Pratiquer les affirmations
+    </button>
+
+    <div style="margin-top:14px; padding:14px; background:var(--sage-pale); border-radius:var(--radius-sm);">
+      <p style="font-size:12px; color:var(--sage-deep); line-height:1.7;">
+        <strong>Comment pratiquer :</strong> Lisez chaque affirmation lentement, à voix haute si possible. Ressentez-la dans tout votre être. Répétez-la 3 fois minimum. L'imagination crée votre réalité — choisissez des mots qui construisent.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== MON CHEMIN ===== -->
+<div class="screen" id="screen-chemin">
+  <div class="section-header">
+    <h2>Mon Chemin de vie</h2>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchCheminTab('raison', this)">🌱 Raison d'Être</button>
+    <button class="tab" onclick="switchCheminTab('portrait', this)">✨ Mon Portrait</button>
+    <button class="tab" onclick="switchCheminTab('projets', this)">🎯 Projets</button>
+    <button class="tab" onclick="switchCheminTab('plan', this)">📅 Mon plan</button>
+  </div>
+
+  <!-- Mon Portrait -->
+  <div id="tab-portrait" class="hidden">
+
+    <!-- Carte identité valorisante -->
+    <div class="card" style="background:linear-gradient(135deg, var(--sage-deep) 0%, var(--teal) 100%); border:none; color:#fff; padding:24px;">
+      <div style="display:flex; align-items:center; gap:16px; margin-bottom:18px;">
+        <div id="portrait-avatar" class="profile-avatar-lg" style="background:rgba(255,255,255,0.2); color:#fff; border-color:rgba(255,255,255,0.4);">🌟</div>
+        <div>
+          <div style="font-size:12px; opacity:0.75; margin-bottom:2px;">Je suis</div>
+          <div style="font-family:'Lora',serif; font-size:22px; font-weight:600;" id="portrait-name">Votre prénom</div>
+          <div style="font-size:12px; opacity:0.75; margin-top:2px;" id="portrait-motto-display"></div>
+        </div>
+      </div>
+      <div id="portrait-raison-display" style="font-family:'Lora',serif; font-style:italic; font-size:14px; opacity:0.92; line-height:1.6; padding-top:14px; border-top:1px solid rgba(255,255,255,0.2);"></div>
+    </div>
+
+    <!-- Mes forces -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--amber-pale);">💪</span>
+        Mes forces & qualités
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Sélectionnez les forces qui vous correspondent. Vous en avez plus que vous ne le croyez.</p>
+      <div id="forces-grid" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;"></div>
+      <div style="margin-top:8px;">
+        <label>Mes propres mots pour me décrire</label>
+        <input type="text" id="force-custom" placeholder="Ex : curieux, créatif, attentionné…">
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveForces()" style="margin-top:10px;">💾 Sauvegarder mes forces</button>
+    </div>
+
+    <!-- Mes succès -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--sage-pale);">🏆</span>
+        Mes réussites & fiertés
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Notez des moments dont vous êtes fier(e), grands ou petits. Ils comptent tous.</p>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="new-fierté" placeholder="Une réussite, un moment de fierté…" style="flex:1;">
+        <button class="btn btn-primary btn-sm" onclick="addFierté()" style="white-space:nowrap;">+ Ajouter</button>
+      </div>
+      <div id="fiertés-list"></div>
+    </div>
+
+    <!-- Lettre à moi-même -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--warm-pale);">💌</span>
+        Lettre à moi-même
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Écrivez à vous-même avec bienveillance — comme à un(e) ami(e) cher(ère). Vous méritez ces mots doux.</p>
+      <textarea class="letter-area" id="letter-text" placeholder="Cher(e) moi,&#10;&#10;Aujourd'hui je veux te dire que…"></textarea>
+      <button class="btn btn-primary btn-sm btn-full" onclick="saveLetter()" style="margin-top:10px;">💾 Sauvegarder cette lettre</button>
+    </div>
+
+    <!-- Régularité / Série -->
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--amber-pale);">🔥</span>
+        Ma constance
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div class="streak-badge" id="streak-display">🔥 0 jour(s) d'affilée</div>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Chaque jour où vous ouvrez l'application compte.</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:13px; color:var(--text-muted);">Total de jours actifs</div>
+          <div style="font-size:28px; font-weight:800; color:var(--sage);" id="total-days-display">0</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Raison d'être -->
+  <div id="tab-raison">
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--sage-pale);">🌱</span>
+        Ma Raison d'Être
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Votre raison d'être est unique. Explorez ce qui vous anime profondément.</p>
+      
+      <div class="ikigai-section" style="margin-bottom:10px;">
+        <div class="ikigai-label">💛 Ce que j'aime faire</div>
+        <textarea id="ikigai-aime" placeholder="Quelles activités m'apportent de la joie ?" style="min-height:60px; margin-top:6px;"></textarea>
+      </div>
+      <div class="ikigai-section" style="margin-bottom:10px;">
+        <div class="ikigai-label">💚 Ce en quoi je suis bon(ne)</div>
+        <textarea id="ikigai-bon" placeholder="Quelles sont mes forces, mes talents ?" style="min-height:60px; margin-top:6px;"></textarea>
+      </div>
+      <div class="ikigai-section" style="margin-bottom:10px;">
+        <div class="ikigai-label">💙 Ce dont le monde a besoin</div>
+        <textarea id="ikigai-monde" placeholder="Comment puis-je contribuer aux autres ?" style="min-height:60px; margin-top:6px;"></textarea>
+      </div>
+      <div class="ikigai-section" style="margin-bottom:14px;">
+        <div class="ikigai-label">💜 Ma Raison d'Être — en une phrase</div>
+        <textarea id="ikigai-raison" placeholder="Ma raison d'être est de…" style="min-height:60px; margin-top:6px;"></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveIkigai()">💾 Sauvegarder</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--teal-pale);">💎</span>
+        Mes valeurs essentielles
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Sélectionnez dans la liste ou ajoutez vos propres valeurs.</p>
+
+      <!-- Valeurs prédéfinies -->
+      <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.7px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">Choisir dans la liste</div>
+      <div id="values-grid" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;"></div>
+
+      <!-- Ajouter une valeur personnalisée -->
+      <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:4px;">
+        <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.7px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">Ajouter une valeur personnelle</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input type="text" id="custom-value-input" placeholder="Ex : Gratitude, Liberté, Équilibre…" style="flex:1;" onkeydown="if(event.key==='Enter') addCustomValue()">
+          <button class="btn btn-primary btn-sm" onclick="addCustomValue()" style="white-space:nowrap;">+ Ajouter</button>
+        </div>
+        <!-- Valeurs personnalisées ajoutées -->
+        <div id="custom-values-list" style="display:flex; flex-wrap:wrap; gap:6px; min-height:10px;"></div>
+      </div>
+
+      <button class="btn btn-primary btn-sm btn-full" onclick="saveValues()" style="margin-top:16px;">💾 Sauvegarder mes valeurs</button>
+    </div>
+  </div>
+
+  <!-- Projets -->
+  <div id="tab-projets" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--warm-pale);">🎯</span>
+        Mes projets de vie
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="new-project" placeholder="Ajouter un projet ou un souhait…" style="flex:1;">
+        <button class="btn btn-primary btn-sm" onclick="addProject()" style="white-space:nowrap;">+ Ajouter</button>
+      </div>
+      <div id="projects-list">
+        <p style="font-size:13px; color:var(--text-light); text-align:center; padding:20px 0;">Vos projets apparaîtront ici…</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--sage-pale);">📊</span>
+        Ma progression
+      </div>
+      <div id="progress-display">
+        <p style="font-size:13px; color:var(--text-muted);">Ajoutez des projets pour voir votre progression</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan d'activités -->
+  <div id="tab-plan" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span class="icon" style="background:var(--amber-pale);">📅</span>
+        Mon plan d'activités sur mesure
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Construisez votre routine bienveillante journalière.</p>
+      <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+        <input type="text" id="new-activity" placeholder="Nom de l'activité" style="flex:2; min-width:140px;">
+        <input type="text" id="new-activity-time" placeholder="Heure (ex: 08h00)" style="flex:1; min-width:80px;">
+        <button class="btn btn-primary btn-sm" onclick="addActivity()" style="white-space:nowrap;">+ Ajouter</button>
+      </div>
+      <div id="activities-list"></div>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg, var(--sage-pale), var(--teal-pale)); border-color:var(--sage-light);">
+      <div class="card-title" style="color:var(--sage-deep);">💡 Activités suggérées</div>
+      <div id="suggested-activities" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Bloc invitation Synchronomètre / Ikigai -->
+  <div style="margin:8px 0 24px;">
+    <div style="
+      background: linear-gradient(135deg, var(--sage-deep) 0%, var(--teal) 100%);
+      border-radius: var(--radius-xl);
+      padding: 26px 22px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    ">
+      <!-- Cercle décoratif -->
+      <div style="
+        position:absolute; top:-30px; right:-30px;
+        width:120px; height:120px; border-radius:50%;
+        background:rgba(255,255,255,0.07);
+        pointer-events:none;
+      "></div>
+      <div style="
+        position:absolute; bottom:-20px; left:-20px;
+        width:80px; height:80px; border-radius:50%;
+        background:rgba(255,255,255,0.05);
+        pointer-events:none;
+      "></div>
+
+      <div style="font-size:28px; margin-bottom:14px;">🌀</div>
+
+      <p style="
+        font-family:'Lora', serif;
+        font-size:15px;
+        line-height:1.8;
+        font-style:italic;
+        opacity:0.97;
+        margin-bottom:18px;
+      ">
+        Tu souhaites affiner ou découvrir ton <strong style="font-style:normal;">Affirmation de vie</strong> selon les énergies universelles des <strong style="font-style:normal;">13 Lunes du Synchronomètre</strong> ?
+      </p>
+
+      <p style="font-size:13.5px; opacity:0.88; line-height:1.7; margin-bottom:20px;">
+        Tu peux utiliser d'autres Applications tels que :
+      </p>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+
+        <div style="
+          background:rgba(255,255,255,0.13);
+          border:1px solid rgba(255,255,255,0.25);
+          border-radius:var(--radius-sm);
+          padding:14px 16px;
+          display:flex; align-items:center; gap:12px;
+        ">
+          <span style="font-size:22px; flex-shrink:0;">📅</span>
+          <div>
+            <div style="font-weight:700; font-size:14px; margin-bottom:2px;">L'Agenda de l'Enchantement du Rêve</div>
+            <div style="font-size:12px; opacity:0.82; line-height:1.5;">Découvrir votre Affirmation de vie selon les 13 Lunes du Synchronomètre et les énergies universelles.</div>
+          </div>
+        </div>
+
+        <div style="
+          background:rgba(255,255,255,0.13);
+          border:1px solid rgba(255,255,255,0.25);
+          border-radius:var(--radius-sm);
+          padding:14px 16px;
+          display:flex; align-items:center; gap:12px;
+        ">
+          <span style="font-size:22px; flex-shrink:0;">🌸</span>
+          <div>
+            <div style="font-weight:700; font-size:14px; margin-bottom:2px;">Les éléments de l'Ikigai</div>
+            <div style="font-size:12px; opacity:0.82; line-height:1.5;">Explorer votre Raison d'Être profonde à travers les quatre sphères de l'Ikigai originel.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="
+        margin-top:18px;
+        padding-top:16px;
+        border-top:1px solid rgba(255,255,255,0.2);
+        font-size:12px;
+        opacity:0.75;
+        text-align:center;
+        line-height:1.6;
+      ">
+        🌿 Williams Cadenet © ®
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== AIDE ===== -->
+<div class="screen" id="screen-aide">
+  <div class="section-header">
+    <h2>Aide & Contacts</h2>
+  </div>
+
+  <div class="alert alert-danger">
+    <span class="alert-icon">🆘</span>
+    <div>En cas de danger immédiat pour vous ou pour autrui, appelez le <strong>15 (SAMU)</strong> ou le <strong>112</strong> immédiatement.</div>
+  </div>
+
+  <!-- Numéros d'urgence -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--red-pale);">📞</span>
+      Lignes d'écoute nationales
+    </div>
+    <div id="emergency-lines"></div>
+  </div>
+
+  <!-- Contacts proches -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--sage-pale);">👥</span>
+      Mes proches de confiance
+    </div>
+    <div id="my-contacts"></div>
+    <button class="btn btn-secondary btn-sm btn-full" onclick="showModal('modal-add-contact')" style="margin-top:12px;">+ Ajouter un proche</button>
+  </div>
+
+  <!-- Infos -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--teal-pale);">ℹ️</span>
+      Comprendre la crise suicidaire
+    </div>
+    <div id="info-accordion"></div>
+  </div>
+
+  <!-- Paramètres -->
+  <div class="card">
+    <div class="card-title">
+      <span class="icon" style="background:var(--warm-pale);">⚙️</span>
+      Paramètres
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Mon prénom (affiché sur l'accueil)</label>
+      <input type="text" id="settings-name" placeholder="Votre prénom…">
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="saveName()">Sauvegarder le prénom</button>
+    <div style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+      <button class="btn btn-sm" style="background:var(--red-pale); color:var(--red); border:1px solid #f0b0b0;" onclick="confirmClearData()">🗑️ Effacer toutes mes données</button>
+    </div>
+  </div>
+
+  <!-- Crédit -->
+  <div style="margin:8px 0 24px; text-align:center;">
+    <div style="display:inline-flex; flex-direction:column; align-items:center; gap:8px; padding:20px 24px; background:linear-gradient(135deg, var(--sage-pale), var(--teal-pale)); border-radius:var(--radius); border:1px solid var(--sage-light);">
+      <div style="font-size:22px;">🌿</div>
+      <div style="font-family:'Lora',serif; font-size:14px; font-weight:600; color:var(--sage-deep);">Application initiée par</div>
+      <div style="font-family:'Lora',serif; font-size:16px; font-weight:600; color:var(--text);">Williams Cadenet © ®</div>
+      <a href="mailto:williamspei@hotmail.fr" style="font-size:13px; color:var(--teal); font-weight:600; text-decoration:none; display:flex; align-items:center; gap:5px; margin-top:2px;">
+        ✉️ williamspei@hotmail.fr
+      </a>
+      <div style="font-size:10px; color:var(--text-light); margin-top:4px; line-height:1.6; text-align:center;">
+        Toutes les données restent sur votre appareil.<br>Cette application ne transmet aucune information personnelle.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- end app-wrapper -->
+
+<!-- Bottom Navigation -->
+<nav id="bottom-nav">
+  <button class="nav-item active" onclick="goTo('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Accueil
+  </button>
+  <button class="nav-item" onclick="goTo('eval')" id="nav-eval">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+    Évaluation
+  </button>
+  <button class="nav-item" onclick="goTo('journal')" id="nav-journal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+    Journal
+  </button>
+  <button class="nav-item" onclick="goTo('exercices')" id="nav-exercices">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+    Exercices
+  </button>
+  <button class="nav-item" onclick="goTo('chemin')" id="nav-chemin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Mon Chemin
+  </button>
+  <button class="nav-item" onclick="goTo('aide')" id="nav-aide">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 14a19.79 19.79 0 01-3.07-8.67A2 2 0 013.61 3.27h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 10.91a16 16 0 006.29 6.29l.75-.76a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+    Aide
+  </button>
+</nav>
+
+<!-- Modal: Profil "Moi" -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-profile')">×</button>
+
+    <!-- Premier accès : message de bienvenue -->
+    <div id="profile-first-visit" style="display:none; text-align:center; padding:4px 0 20px; border-bottom:1px solid var(--border); margin-bottom:20px;">
+      <div style="font-size:40px; margin-bottom:10px;">🌟</div>
+      <h3 style="margin-bottom:8px;">Bienvenue dans votre espace</h3>
+      <p style="font-size:13.5px; color:var(--text-muted); line-height:1.7;">Personnalisez votre profil pour que l'application vous accompagne de façon unique. Ces informations restent sur votre appareil.</p>
+    </div>
+
+    <h3 id="profile-modal-title">Mon Profil</h3>
+
+    <!-- Avatar + nom -->
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+      <div id="modal-profile-avatar" style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--sage),var(--teal));color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:24px;font-weight:600;flex-shrink:0;cursor:pointer;" onclick="cycleAvatarColor()" title="Changer la couleur">🌟</div>
+      <div style="flex:1;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">Appuyez sur l'avatar pour changer de couleur</div>
+        <div style="font-family:'Lora',serif; font-size:18px; font-weight:600;" id="modal-profile-name-display">Votre prénom</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label>Mon prénom</label>
+      <input type="text" id="profile-prenom" placeholder="Votre prénom…">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Mon âge (facultatif)</label>
+      <input type="text" id="profile-age" placeholder="Ex : 34 ans">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Ma phrase de force personnelle</label>
+      <input type="text" id="profile-motto" placeholder="Ex : Je suis capable, je mérite d'être ici">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label>Mon affirmation quotidienne</label>
+      <textarea id="profile-affirmation" placeholder="Ex : Aujourd'hui je choisis de m'accueillir avec douceur…" style="min-height:70px;"></textarea>
+    </div>
+    <div style="margin-bottom:8px;">
+      <label>Couleur de mon avatar</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;" id="avatar-color-picker">
+        <div class="avatar-color-opt" data-color="sage" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#5C8B6A,#4A8B8A);cursor:pointer;border:3px solid transparent;transition:all 0.2s;" onclick="setAvatarColor('sage',this)"></div>
+        <div class="avatar-color-opt" data-color="teal" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#4A8B8A,#2A6B8A);cursor:pointer;border:3px solid transparent;transition:all 0.2s;" onclick="setAvatarColor('teal',this)"></div>
+        <div class="avatar-color-opt" data-color="warm" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#C17A52,#D4943A);cursor:pointer;border:3px solid transparent;transition:all 0.2s;" onclick="setAvatarColor('warm',this)"></div>
+        <div class="avatar-color-opt" data-color="purple" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#8B6AA0,#5A4A8B);cursor:pointer;border:3px solid transparent;transition:all 0.2s;" onclick="setAvatarColor('purple',this)"></div>
+        <div class="avatar-color-opt" data-color="rose" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#C85A8A,#A8345A);cursor:pointer;border:3px solid transparent;transition:all 0.2s;" onclick="setAvatarColor('rose',this)"></div>
+        <div class="avatar-color-opt" data-color="gold" style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#C4962A,#8B6A10);cursor:pointer;border:3px solid transparent;transition:all 0.2s;" onclick="setAvatarColor('gold',this)"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="saveProfile()" style="margin-top:16px;">✓ Sauvegarder mon profil</button>
+    <button class="btn btn-secondary btn-full" onclick="closeModal('modal-profile')" style="margin-top:8px;">Annuler</button>
+  </div>
+</div>
+
+<!-- Modal: Contacts d'urgence perso -->
+<div class="modal-overlay" id="modal-contacts">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-contacts')">×</button>
+    <h3>Mes proches de confiance</h3>
+    <div id="modal-contacts-empty" style="display:none; text-align:center; padding:16px 0 8px;">
+      <div style="font-size:36px; margin-bottom:10px;">👥</div>
+      <p style="font-size:14px; color:var(--text-muted); margin-bottom:4px; line-height:1.6;">Aucun proche ajouté pour l'instant.</p>
+      <p style="font-size:13px; color:var(--text-light);">Ajoutez un Être Humain de confiance pour le contacter rapidement.</p>
+    </div>
+    <div id="modal-contacts-list"></div>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-primary btn-full" onclick="openAddContact()">+ Ajouter un proche</button>
+      <p style="font-size:12px; color:var(--text-muted); line-height:1.6; text-align:center;">💛 Vous n'êtes pas seul(e). Un Être Humain de confiance peut vous aider.</p>
+      <button class="btn btn-secondary btn-full" onclick="closeModal('modal-contacts')">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Ajouter / Modifier contact -->
+<div class="modal-overlay" id="modal-add-contact">
+  <div class="modal">
+    <button class="modal-close" onclick="cancelAddContact()">×</button>
+    <h3 id="modal-add-contact-title">Ajouter un proche</h3>
+    <input type="hidden" id="contact-edit-id" value="">
+    <div style="margin-bottom:12px;">
+      <label>Prénom</label>
+      <input type="text" id="contact-name" placeholder="Prénom de votre proche">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label>Numéro de téléphone</label>
+      <input type="text" id="contact-phone" placeholder="0692 XX XX XX">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label>Relation</label>
+      <select id="contact-role">
+        <option value="ami(e)">Ami(e)</option>
+        <option value="famille">Famille</option>
+        <option value="médecin">Médecin / Thérapeute</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="saveContact()" id="save-contact-btn">+ Ajouter ce contact</button>
+    <button class="btn btn-secondary btn-full" onclick="cancelAddContact()" style="margin-top:8px;">Annuler</button>
+  </div>
+</div>
+
+<!-- Modal: Exercice guidé -->
+<div class="modal-overlay" id="modal-exercise">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-exercise')">×</button>
+    <div id="modal-exercise-content"></div>
+    <button class="btn btn-secondary btn-full" onclick="closeModal('modal-exercise')" style="margin-top:16px;">Terminer</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  name: localStorage.getItem('lum_name') || '',
+  profile: JSON.parse(localStorage.getItem('lum_profile') || '{}'),
+  moodHistory: JSON.parse(localStorage.getItem('lum_moodHistory') || '[]'),
+  journalEntries: JSON.parse(localStorage.getItem('lum_journal') || '[]'),
+  journalMood: 5,
+  currentMood: null,
+  evalData: {},
+  projects: JSON.parse(localStorage.getItem('lum_projects') || '[]'),
+  activities: JSON.parse(localStorage.getItem('lum_activities') || '[]'),
+  memories: JSON.parse(localStorage.getItem('lum_memories') || '[]'),
+  contacts: JSON.parse(localStorage.getItem('lum_contacts') || '[]'),
+  ikigai: JSON.parse(localStorage.getItem('lum_ikigai') || '{}'),
+  values: JSON.parse(localStorage.getItem('lum_values') || '[]'),
+  customValues: JSON.parse(localStorage.getItem('lum_customValues') || '[]'),
+  forces: JSON.parse(localStorage.getItem('lum_forces') || '[]'),
+  fiertés: JSON.parse(localStorage.getItem('lum_fiertés') || '[]'),
+  letter: localStorage.getItem('lum_letter') || '',
+  avatarColor: localStorage.getItem('lum_avatarColor') || 'sage',
+  memEmoji: '😊',
+  breathTimer: null,
+  breathRunning: false,
+  currentScreen: 'home'
+};
+
+// ===== DATA =====
+const QUOTES = [
+  // Citations originales
+  { text: "La douleur d'aujourd'hui est la force de demain.", author: "— Proverbe" },
+  { text: "Chaque matin est une occasion de recommencer, de respirer, d'exister.", author: "— Williams Cadenet" },
+  { text: "La vie n'est pas un problème à résoudre, mais une réalité à vivre.", author: "— Søren Kierkegaard" },
+  { text: "L'amour de soi est le début d'une vie entière faite d'amour.", author: "— Oscar Wilde" },
+  { text: "Dans la tempête, les racines de l'arbre plongent plus profond.", author: "— Proverbe" },
+  { text: "Respirer, c'est choisir de continuer. Chaque souffle est une décision de vie.", author: "— Anonyme" },
+  { text: "Même la nuit la plus sombre prend fin et le soleil se lève.", author: "— Victor Hugo" },
+  { text: "Votre présence dans ce monde fait une différence que vous ne pouvez pas encore mesurer.", author: "— Anonyme" },
+  { text: "L'acceptation de soi est le premier pas vers la guérison.", author: "— Lise Bourbeau" },
+  // Citations — Williams Cadenet © ®
+  { text: "L'amour pour épée, l'humour pour bouclier.", author: "— Bernard W." },
+  { text: "Tous les jours, à tous points de vue et sur tous les plans, je vais de mieux en mieux.", author: "— Émile Coué" },
+  { text: "L'essence de la Loi d'attraction est Amour. Tout est vibration, tout est énergie.", author: "— Williams Cadenet" },
+  { text: "Aucun enseignant ne peut vous apprendre à être ce que vous êtes déjà. Il est juste possible de vous montrer ce qui vous empêche de vivre ce que vous êtes réellement.", author: "— Williams Cadenet" },
+  { text: "Le Bonheur dans l'instant présent peut être perpétuel.", author: "— Williams Cadenet" },
+  { text: "Être parfait dans chacune de nos imperfections — l'Unité abolit les blessures que l'on ressasse.", author: "— Williams Cadenet" },
+  { text: "Se rappeler : facile est très différent de simple.", author: "— Williams Cadenet" },
+  { text: "L'Univers est en équilibre. L'Univers est Amour.", author: "— Williams Cadenet" },
+  { text: "La résilience, c'est prendre acte du traumatisme pour s'en libérer émotionnellement et se reconstruire.", author: "— Williams Cadenet" },
+  { text: "Les blessures nous rappellent à notre propre nature profonde, qui chemine vers l'équilibre.", author: "— Williams Cadenet" },
+  { text: "Expérimenter en pleine conscience dans chaque instant présent, ici et maintenant.", author: "— Williams Cadenet" },
+  { text: "La crise suicidaire est temporaire et réversible. Avec le bon soutien, un nouvel équilibre est toujours possible.", author: "— Williams Cadenet © ®" },
+  { text: "Accepter en conscience dans la compréhension juste, en allant vers le bon sens de la Vie.", author: "— Williams Cadenet" },
+  { text: "Les pensées, comme la parole, sont créatrices. Toutes tes pensées passées et présentes construisent ton présent.", author: "— Williams Cadenet" },
+  { text: "Il y a une différence entre la douleur transitoire et la souffrance qui est ressassement.", author: "— Williams Cadenet" },
+  { text: "Se mettre en amitié avec ses blessures, se regarder avec plus de conscience et de bienveillance.", author: "— Williams Cadenet" },
+  // Citations des 5 Accords Toltèques — Don Miguel Ruiz
+  { text: "Que votre parole soit impeccable. Parlez avec intégrité, dites ce que vous pensez.", author: "— Don Miguel Ruiz, Les 5 Accords Toltèques" },
+  { text: "Faites toujours de votre mieux. Votre mieux change d'instant en instant — c'est tout ce qui est demandé.", author: "— Don Miguel Ruiz, Les 5 Accords Toltèques" },
+  { text: "Ce que les autres disent et font est une projection de leur propre réalité. Lorsque vous êtes immunisé contre cela, vous n'êtes plus victime de souffrances inutiles.", author: "— Don Miguel Ruiz" },
+  { text: "Ayez le courage de poser des questions et d'exprimer vos vrais désirs. Communiquez clairement pour éviter tristesse, malentendus et drames.", author: "— Don Miguel Ruiz" },
+  // Susanna Tamaro
+  { text: "Quand plusieurs routes s'offriront à toi et que tu ne sauras pas laquelle choisir, assieds-toi, attends, respire profondément et écoute ton cœur.", author: "— Susanna Tamaro" },
+  { text: "Racines et feuillage doivent pousser dans les mêmes proportions : seulement ainsi pourras-tu offrir ombre et refuge.", author: "— Susanna Tamaro" },
+  // Sagesse générale du document
+  { text: "L'équanimité, c'est accepter et accueillir tout ce qui est, sans lutte, dans l'absence de désir spontané — avec sagesse et cœur ouvert.", author: "— Tradition bouddhiste" },
+  { text: "Nous sommes tous héritiers de nos actions. Notre bonheur comme notre malheur dépend de nos propres actes.", author: "— Loi du karma" },
+  { text: "Chercher de l'aide est un acte de courage. Chaque pas compte.", author: "— Williams Cadenet © ®" },
+  { text: "Vous n'êtes pas seul(e). Quelqu'un, quelque part, est là pour vous entendre.", author: "— Anonyme" }
+];
+
+const MOOD_FEEDBACK = {
+  1: "C'est vraiment difficile en ce moment. Vous n'êtes pas seul(e). Consultez les ressources d'aide.",
+  2: "Moment très difficile. Prenez soin de vous — respirez, parlez à un Être Humain de confiance.",
+  3: "C'est lourd à porter. Un exercice de respiration peut aider maintenant.",
+  4: "Journée difficile. Tentez un petit geste de douceur envers vous-même.",
+  5: "Entre les deux. Chaque moment difficile passe. Tenez bon.",
+  6: "Passable. Peut-être un souvenir positif pour nourrir votre énergie ?",
+  7: "Plutôt bien. Continuez à prendre soin de vous.",
+  8: "Bien ! Profitez de cette énergie pour avancer vers vos projets.",
+  9: "Très bien ! Notez ce qui vous a aidé à vous sentir ainsi.",
+  10: "Épanoui(e) ! Excellent. Gardez ce moment dans vos souvenirs positifs."
+};
+
+const VALUES_LIST = ["Amour","Liberté","Famille","Santé","Créativité","Courage","Paix","Justice","Amitié","Spiritualité","Nature","Joie","Générosité","Honnêteté","Croissance","Beauté","Reconnaissance","Connexion","Humour","Sagesse"];
+
+const SUGGESTED_ACTIVITIES_LIST = [
+  "🌬️ 5 min de respiration consciente",
+  "🚶 Marche de 15 min en nature",
+  "📓 Écrire dans mon journal",
+  "☀️ 10 min en plein air",
+  "📞 Appeler un proche",
+  "🎵 Écouter de la musique douce",
+  "🍵 Moment de thé en pleine conscience",
+  "🧘 Étirements doux",
+  "📖 Lire quelques pages",
+  "💧 Boire un grand verre d'eau"
+];
+
+const WARNING_SIGNS = [
+  { icon: "💬", text: "Paroles évoquant la mort ou le désir de mourir", level: "danger" },
+  { icon: "😶", text: "Retrait social inhabituel, isolement", level: "warning" },
+  { icon: "😴", text: "Troubles du sommeil importants ou prolongés", level: "warning" },
+  { icon: "🍽️", text: "Perte d'appétit persistante ou boulimie", level: "warning" },
+  { icon: "📦", text: "Mise en ordre des affaires, distribution d'objets précieux", level: "danger" },
+  { icon: "😶‍🌫️", text: "Calme anormal après une période de grande détresse", level: "danger" },
+  { icon: "💊", text: "Accumulation de médicaments ou d'objets dangereux", level: "danger" },
+  { icon: "😔", text: "Sentiment d'être un fardeau pour les autres", level: "warning" },
+  { icon: "🌑", text: "Désespoir et sentiment que rien ne peut changer", level: "danger" }
+];
+
+const INFO_SECTIONS = [
+  {
+    title: "Qu'est-ce que la crise suicidaire ?",
+    content: "La crise suicidaire est un processus temporaire et réversible de grandes souffrances psychiques. Elle se caractérise par des pensées de plus en plus envahissantes de sortir de la douleur. Elle n'est pas une faiblesse — c'est un signal que l'Être Humain a besoin d'aide."
+  },
+  {
+    title: "Comment aider un proche en détresse ?",
+    content: "Écoutez sans juger. Posez des questions directes sur les pensées suicidaires. Ne laissez pas l'Être Humain seul si le risque est immédiat. Contactez les services d'urgence si nécessaire. Votre présence et votre écoute peuvent sauver une vie."
+  },
+  {
+    title: "La crise peut-elle passer ?",
+    content: "Oui. La crise suicidaire est temporaire. Avec le bon soutien, les pensées suicidaires peuvent s'atténuer. Des milliers d'Êtres Humains traversent des crises et retrouvent un équilibre. La souffrance d'aujourd'hui peut devenir la force de demain."
+  },
+  {
+    title: "Que faire si j'ai des pensées suicidaires ?",
+    content: "Ne restez pas seul(e). Appelez le 3114 (gratuit, 24h/24, confidentiel). Parlez à un proche de confiance. Consultez votre médecin. Chaque pas compte — chercher de l'aide est un acte de courage."
+  }
+];
+
+const EMERGENCY_LINES_DATA = [
+  { name: "Prévention Suicide", number: "3114", desc: "Gratuit · 24h/24 · 7j/7 · Infirmiers et psychologues spécialisés · Métropole & Outre-Mer", color: "var(--red)", badge: "NUMÉRO NATIONAL" },
+  { name: "SAMU — Urgence médicale", number: "15", desc: "Appel gratuit · Risque immédiat pour la vie · Disponible 24h/24", color: "#C85A5A", badge: "URGENCE" },
+  { name: "Suicide Écoute", number: "01 45 39 40 00", desc: "Écoute téléphonique · Anonyme et gratuit · 24h/24 · 7j/7", color: "var(--teal)", badge: "ÉCOUTE" },
+  { name: "SOS Amitié", number: "09 72 39 40 50", desc: "Parole et soutien · Anonyme · 24h/24 · 7j/7", color: "var(--sage)", badge: "ÉCOUTE" },
+  { name: "Fil Santé Jeunes", number: "0800 235 236", desc: "Gratuit · Pour les 12–25 ans · Tous les jours de 9h à 23h", color: "var(--warm)", badge: "JEUNES" }
+];
+
+const EXERCISES_CONTENT = {
+  'scan': {
+    title: "Scan corporel",
+    steps: [
+      "Allongez-vous ou asseyez-vous confortablement. Fermez les yeux.",
+      "Prenez 3 grandes respirations lentes. Sentez le sol sous vous.",
+      "Portez votre attention sur vos pieds. Relâchez toute tension.",
+      "Remontez lentement : chevilles, mollets, genoux, cuisses.",
+      "Relâchez le ventre, le dos, les épaules. Laissez-les tomber.",
+      "Détendez le cou, le visage, le front, les yeux.",
+      "Restez immobile quelques instants. Observez votre corps détendu.",
+      "Ouvrez lentement les yeux. Prenez le temps de revenir."
+    ]
+  },
+  '5sens': {
+    title: "Ancrage — 5 sens",
+    steps: [
+      "Nommez 5 choses que vous VOYEZ autour de vous en ce moment.",
+      "Nommez 4 choses que vous TOUCHEZ ou sentez sur votre peau.",
+      "Nommez 3 choses que vous ENTENDEZ (même petits bruits).",
+      "Nommez 2 choses que vous SENTEZ (odeurs dans l'air).",
+      "Nommez 1 chose que vous pouvez GOÛTER.",
+      "Respirez profondément. Vous êtes ici, maintenant, en sécurité."
+    ]
+  },
+  'pensee-positive': {
+    title: "Reformuler ses pensées",
+    steps: [
+      "Identifiez une pensée négative que vous avez souvent.",
+      "Écrivez-la mentalement ou sur papier sans jugement.",
+      "Demandez-vous : est-ce vraiment 100% vrai ? Toujours ?",
+      "Cherchez une preuve du contraire dans votre vie.",
+      "Reformulez en pensée plus douce : 'Je traverse une période difficile ET je suis capable de la traverser.'",
+      "Répétez cette reformulation 3 fois, en respirant."
+    ]
+  },
+  'gratitude': {
+    title: "Exercice de gratitude",
+    steps: [
+      "Prenez un moment de calme. Respirez doucement.",
+      "Pensez à 1 petite chose belle d'aujourd'hui (un repas, la lumière, un sourire).",
+      "Pensez à 1 Être Humain qui vous veut du bien, même à distance.",
+      "Pensez à 1 qualité que vous possédez, même petite.",
+      "Ressentez la gratitude dans votre poitrine. Laissez-la s'élargir.",
+      "Dites intérieurement : 'Je suis reconnaissant(e) pour ces moments.'"
+    ]
+  }
+};
+
+// ===== AFFIRMATIONS =====
+const AFFIRMATIONS = [
+  { icon: "⚡", text: "J'ai de plus en plus d'énergie." },
+  { icon: "🌙", text: "Je dors d'un sommeil profond et réparateur." },
+  { icon: "💪", text: "Je me sens fort(e) et vigoureux(se)." },
+  { icon: "🌟", text: "Je développe mon aisance et ma confiance en moi." },
+  { icon: "❤️", text: "Je m'apprécie et je prends soin de moi." },
+  { icon: "😊", text: "Je souris à la vie et la vie me sourit." },
+  { icon: "🕊️", text: "Je suis libre et je me libère du passé." },
+  { icon: "🌬️", text: "Je pratique au quotidien la respiration complète volontaire consciente rythmée avec aisance." },
+  { icon: "🌿", text: "Je pratique au quotidien la remontée énergétique et choisis d'accéder à mon Cœur Ouvert connecté à la Paix, à l'Âmour." },
+  { icon: "🎯", text: "Je réussis mon instant présent." }
+];
+
+let affirmationIdx = 0;
+let affirmationRepeatCount = 0;
+
+function renderAffirmationsList() {
+  const container = document.getElementById('affirmations-list');
+  if (!container) return;
+  container.innerHTML = AFFIRMATIONS.map((a, i) => `
+    <div onclick="openAffirmation(${i})" style="
+      display:flex; align-items:center; gap:12px;
+      padding:13px 16px; margin-bottom:8px;
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:var(--radius-sm); cursor:pointer;
+      transition:all 0.2s; box-shadow:var(--shadow);
+    " onmouseover="this.style.borderColor='var(--sage-light)'; this.style.transform='translateX(4px)'"
+       onmouseout="this.style.borderColor='var(--border)'; this.style.transform='none'">
+      <span style="font-size:22px; flex-shrink:0;">${a.icon}</span>
+      <span style="font-size:14px; color:var(--text); line-height:1.5; font-family:'Lora',serif; font-style:italic;">${a.text}</span>
+      <span style="margin-left:auto; color:var(--sage-light); font-size:18px; flex-shrink:0;">›</span>
+    </div>
+  `).join('');
+}
+
+function openAffirmation(idx) {
+  affirmationIdx = idx;
+  affirmationRepeatCount = 1;
+  showAffirmation();
+}
+
+function startAffirmations() {
+  affirmationIdx = 0;
+  affirmationRepeatCount = 1;
+  showAffirmation();
+}
+
+function showAffirmation() {
+  const a = AFFIRMATIONS[affirmationIdx];
+  document.getElementById('affirmation-icon').textContent = a.icon;
+  document.getElementById('affirmation-active-text').textContent = `« ${a.text} »`;
+  document.getElementById('affirmation-count-display').textContent =
+    `${affirmationIdx + 1} / ${AFFIRMATIONS.length}  ·  Répétition : ${affirmationRepeatCount}`;
+  document.getElementById('affirmation-display').classList.remove('hidden');
+  // Scroll into view gently
+  setTimeout(() => {
+    const el = document.getElementById('affirmation-display');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 100);
+}
+
+function repeatAffirmation() {
+  affirmationRepeatCount++;
+  document.getElementById('affirmation-count-display').textContent =
+    `${affirmationIdx + 1} / ${AFFIRMATIONS.length}  ·  Répétition : ${affirmationRepeatCount}`;
+  // Pulse animation
+  const el = document.getElementById('affirmation-active-text');
+  el.style.transition = 'opacity 0.2s';
+  el.style.opacity = '0.3';
+  setTimeout(() => { el.style.opacity = '1'; }, 200);
+}
+
+function nextAffirmation() {
+  affirmationIdx = (affirmationIdx + 1) % AFFIRMATIONS.length;
+  affirmationRepeatCount = 1;
+  showAffirmation();
+}
+
+function closeAffirmation() {
+  document.getElementById('affirmation-display').classList.add('hidden');
+}
+
+// ===== INIT =====
+function init() {
+  document.getElementById('display-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+  updateDisplayName();
+  renderQuote();
+  renderMoodHistory();
+  renderWarningSignsList();
+  renderEmergencyLines();
+  renderContactsList();
+  renderJournalEntries();
+  renderInfoAccordion();
+  renderProjectsList();
+  renderActivitiesList();
+  renderMemoriesList();
+  renderSuggestedActivities();
+  renderValuesGrid();  // also renders custom values list
+  renderAffirmationsList();
+  renderForcesGrid();
+  loadIkigai();
+  loadProfile();
+  updateStreak();
+  if (state.name) document.getElementById('settings-name').value = state.name;
+  populateModalContacts();
+}
+
+// ===== AVATAR COLORS =====
+const AVATAR_COLORS = {
+  sage:   'linear-gradient(135deg,#5C8B6A,#4A8B8A)',
+  teal:   'linear-gradient(135deg,#4A8B8A,#2A6B8A)',
+  warm:   'linear-gradient(135deg,#C17A52,#D4943A)',
+  purple: 'linear-gradient(135deg,#8B6AA0,#5A4A8B)',
+  rose:   'linear-gradient(135deg,#C85A8A,#A8345A)',
+  gold:   'linear-gradient(135deg,#C4962A,#8B6A10)'
+};
+
+function getAvatarBg() { return AVATAR_COLORS[state.avatarColor] || AVATAR_COLORS.sage; }
+
+function getInitials() {
+  const n = state.name || state.profile.prenom || '';
+  if (!n) return '🌟';
+  return n.charAt(0).toUpperCase();
+}
+
+function setAvatarColor(color, el) {
+  state.avatarColor = color;
+  localStorage.setItem('lum_avatarColor', color);
+  document.querySelectorAll('.avatar-color-opt').forEach(e => e.style.borderColor = 'transparent');
+  if (el) el.style.borderColor = '#555';
+  applyAvatarEverywhere();
+}
+
+function cycleAvatarColor() {
+  const keys = Object.keys(AVATAR_COLORS);
+  const idx = keys.indexOf(state.avatarColor);
+  state.avatarColor = keys[(idx+1) % keys.length];
+  localStorage.setItem('lum_avatarColor', state.avatarColor);
+  applyAvatarEverywhere();
+}
+
+function applyAvatarEverywhere() {
+  const bg = getAvatarBg();
+  const initials = getInitials();
+  ['home-avatar','modal-profile-avatar','portrait-avatar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.background = bg; el.textContent = initials; }
+  });
+  const barAv = document.getElementById('bar-avatar');
+  if (barAv) { barAv.style.background = 'rgba(255,255,255,0.25)'; barAv.textContent = initials; }
+}
+
+// ===== PROFILE =====
+function loadProfile() {
+  const p = state.profile;
+  if (p.prenom) {
+    state.name = p.prenom;
+    localStorage.setItem('lum_name', p.prenom);
+  }
+  applyAvatarEverywhere();
+  refreshProfileUI();
+  // Set bar label
+  const barLabel = document.getElementById('bar-moi-label');
+  if (barLabel) barLabel.textContent = p.prenom || 'Moi';
+}
+
+function saveProfile() {
+  const prenom = (document.getElementById('profile-prenom').value || '').trim();
+  const age = (document.getElementById('profile-age').value || '').trim();
+  const motto = (document.getElementById('profile-motto').value || '').trim();
+  const affirmation = (document.getElementById('profile-affirmation').value || '').trim();
+  state.profile = { prenom, age, motto, affirmation };
+  if (prenom) {
+    state.name = prenom;
+    localStorage.setItem('lum_name', prenom);
+    const sn = document.getElementById('settings-name');
+    if (sn) sn.value = prenom;
+  }
+  localStorage.setItem('lum_profile', JSON.stringify(state.profile));
+  applyAvatarEverywhere();
+  refreshProfileUI();
+  updateDisplayName();
+  // Update bar label with first name
+  const barLabel = document.getElementById('bar-moi-label');
+  if (barLabel) barLabel.textContent = prenom || 'Moi';
+  // Visual confirmation then close
+  const btn = document.querySelector('#modal-profile .btn-primary');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Profil sauvegardé !';
+    setTimeout(() => { btn.textContent = orig; closeModal('modal-profile'); }, 900);
+  } else {
+    closeModal('modal-profile');
+  }
+}
+
+function refreshProfileUI() {
+  const p = state.profile;
+  // Modal name display
+  const mdn = document.getElementById('modal-profile-name-display');
+  if (mdn) mdn.textContent = p.prenom || 'Votre prénom';
+  // Home affirmation banner
+  if (p.affirmation) {
+    document.getElementById('home-affirmation').classList.remove('hidden');
+    document.getElementById('home-affirmation-label').textContent = p.prenom ? `Pour toi, ${p.prenom} 💚` : 'Mon affirmation du moment';
+    document.getElementById('home-affirmation-text').textContent = p.affirmation;
+  } else {
+    document.getElementById('home-affirmation').classList.add('hidden');
+  }
+  // Greeting personalization
+  const grTop = document.getElementById('home-greeting-top');
+  if (grTop) grTop.textContent = p.prenom ? `Bonjour ${p.prenom} 🌿` : 'Bonjour 🌿';
+}
+
+function updateDisplayName() {
+  const el = document.getElementById('display-name');
+  const p = state.profile;
+  if (p && p.motto) {
+    el.textContent = p.motto;
+  } else if (state.name) {
+    el.textContent = `Bienvenue, ${state.name} ✨`;
+  } else {
+    el.textContent = 'Comment vous sentez-vous ?';
+  }
+}
+
+function renderQuote() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayOfYear = Math.floor((now - start) / 86400000);
+  const q = QUOTES[dayOfYear % QUOTES.length];
+  document.getElementById('daily-quote').textContent = `« ${q.text} »`;
+  document.getElementById('daily-quote-author').textContent = q.author;
+}
+
+// ===== NAVIGATION =====
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  const navEl = document.getElementById('nav-' + screen);
+  if (navEl) navEl.classList.add('active');
+  state.currentScreen = screen;
+  window.scrollTo(0, 0);
+  if (screen === 'aide') {
+    renderContactsList();
+    populateModalContacts();
+  }
+}
+
+// ===== EMERGENCY BAR =====
+let barCollapsed = false;
+function toggleBar() {
+  const bar = document.getElementById('emergency-bar');
+  const wrapper = document.getElementById('app-wrapper');
+  barCollapsed = !barCollapsed;
+  if (barCollapsed) {
+    bar.style.transform = 'translateY(-100%)';
+    wrapper.style.paddingTop = '8px';
+    setTimeout(() => {
+      bar.style.transform = '';
+      bar.style.display = 'none';
+      const restoreBtn = document.createElement('button');
+      restoreBtn.id = 'restore-bar';
+      restoreBtn.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--red);color:#fff;border:none;padding:6px;font-size:12px;cursor:pointer;font-family:Nunito,sans-serif;font-weight:700;';
+      restoreBtn.textContent = '🆘 Aide immédiate — Appuyer pour afficher';
+      restoreBtn.onclick = restoreBar;
+      document.body.insertBefore(restoreBtn, document.body.firstChild);
+      wrapper.style.paddingTop = '32px';
+    }, 10);
+  }
+}
+function restoreBar() {
+  const restoreBtn = document.getElementById('restore-bar');
+  if (restoreBtn) restoreBtn.remove();
+  const bar = document.getElementById('emergency-bar');
+  bar.style.display = '';
+  document.getElementById('app-wrapper').style.paddingTop = '58px';
+  barCollapsed = false;
+}
+
+// ===== MOOD =====
+function selectMood(val) {
+  state.currentMood = val;
+  document.querySelectorAll('#mood-scale .mood-btn').forEach((b,i) => {
+    b.classList.toggle('selected', i+1 === val);
+  });
+  document.getElementById('mood-feedback').textContent = MOOD_FEEDBACK[val];
+  saveMoodToHistory(val);
+  renderMoodHistory();
+  showHomeAlert(val);
+}
+
+function saveMoodToHistory(val) {
+  const today = new Date().toDateString();
+  const history = state.moodHistory;
+  const idx = history.findIndex(h => h.date === today);
+  if (idx >= 0) { history[idx].value = val; }
+  else { history.push({ date: today, value: val }); }
+  if (history.length > 30) history.splice(0, history.length - 30);
+  state.moodHistory = history;
+  localStorage.setItem('lum_moodHistory', JSON.stringify(history));
+}
+
+function renderMoodHistory() {
+  const container = document.getElementById('mood-history-chart');
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const entry = state.moodHistory.find(h => h.date === d.toDateString());
+    last7.push({ value: entry ? entry.value : null, label: d.toLocaleDateString('fr',{weekday:'narrow'}) });
+  }
+  const colors = ['','#C85A5A','#C85A5A','#C27A40','#C27A40','#C2A030','#C2A030','#5C8B6A','#5C8B6A','#4A8B8A','#4A8B8A'];
+  container.innerHTML = last7.map(d => `
+    <div class="mood-bar-wrap">
+      <div class="mood-bar" style="height:${d.value ? (d.value/10*52+8) : 4}px; background:${d.value ? colors[d.value] : 'var(--border)'}; opacity:${d.value ? 1 : 0.4};"></div>
+      <div class="mood-bar-label">${d.label}</div>
+    </div>
+  `).join('');
+}
+
+function showHomeAlert(val) {
+  const el = document.getElementById('home-alert');
+  if (val <= 3) {
+    el.innerHTML = `<div class="alert alert-danger"><span class="alert-icon">❤️</span><div>Votre état est très difficile. <strong>Vous n'êtes pas seul(e).</strong> Appelez le <a href="tel:3114" style="color:var(--red); font-weight:700;">3114</a> maintenant — gratuit et confidentiel. Ou faites un exercice de respiration.</div></div>`;
+    el.classList.remove('hidden');
+  } else if (val <= 5) {
+    el.innerHTML = `<div class="alert alert-warning"><span class="alert-icon">🌿</span><div>Moment difficile. Un exercice de respiration ou écrire dans votre journal peut aider. Prenez soin de vous.</div></div>`;
+    el.classList.remove('hidden');
+  } else {
+    el.classList.add('hidden');
+  }
+}
+
+// ===== JOURNAL MOOD =====
+function selectJournalMood(val) {
+  state.journalMood = val;
+  document.querySelectorAll('#journal-mood-scale .mood-btn').forEach((b,i) => {
+    b.classList.toggle('selected', i+1 === val);
+  });
+}
+
+function saveJournalEntry() {
+  const text = document.getElementById('journal-text').value.trim();
+  if (!text) { alert('Veuillez écrire quelque chose avant de sauvegarder.'); return; }
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleString('fr-FR'),
+    text,
+    mood: state.journalMood
+  };
+  state.journalEntries.unshift(entry);
+  if (state.journalEntries.length > 100) state.journalEntries.pop();
+  localStorage.setItem('lum_journal', JSON.stringify(state.journalEntries));
+  document.getElementById('journal-text').value = '';
+  renderJournalEntries();
+}
+
+function renderJournalEntries() {
+  const container = document.getElementById('journal-entries-list');
+  if (!state.journalEntries.length) {
+    container.innerHTML = '<p style="font-size:13px; color:var(--text-light); text-align:center; padding:20px 0;">Vos pensées apparaîtront ici…</p>';
+    return;
+  }
+  const moodColors = ['','#FDEAEA','#FDEAEA','#FBF1EB','#FBF1EB','#FDF5E8','#FDF5E8','#EEF5F0','#EEF5F0','#EAF4F4','#EAF4F4'];
+  const moodTextColors = ['','#C85A5A','#C85A5A','#C27A40','#C27A40','#B28A00','#B28A00','#3D6B4F','#3D6B4F','#2A6B6A','#2A6B6A'];
+  container.innerHTML = state.journalEntries.slice(0,20).map(e => `
+    <div class="journal-entry">
+      <div class="journal-entry-header">
+        <span class="journal-entry-date">${e.date}</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="journal-entry-mood" style="background:${moodColors[e.mood]}; color:${moodTextColors[e.mood]};">${e.mood}/10</span>
+          <button class="journal-entry-delete" onclick="deleteJournalEntry(${e.id})" title="Supprimer">×</button>
+        </div>
+      </div>
+      <div class="journal-entry-text">${e.text.replace(/\n/g,'<br>')}</div>
+    </div>
+  `).join('');
+}
+
+function deleteJournalEntry(id) {
+  state.journalEntries = state.journalEntries.filter(e => e.id !== id);
+  localStorage.setItem('lum_journal', JSON.stringify(state.journalEntries));
+  renderJournalEntries();
+}
+
+// ===== EVALUATION =====
+function setEval(key, val) {
+  state.evalData[key] = val;
+  document.querySelectorAll(`[onclick="setEval('${key}','${val}')"]`).forEach(b => b.classList.add('selected'));
+  const dangerVals = ['mauvais','pas','rien','isole','noires','suicidaires','basse','epuise','peu','non'];
+  if (dangerVals.includes(val)) {
+    document.querySelectorAll(`[onclick="setEval('${key}','${val}')"]`).forEach(b => b.classList.add('danger'));
+  }
+  // Deselect others in same group
+  document.querySelectorAll(`[onclick^="setEval('${key}',"]`).forEach(b => {
+    if (b.getAttribute('onclick') !== `setEval('${key}','${val}')`) {
+      b.classList.remove('selected', 'danger');
+    }
+  });
+  updateEvalAlert();
+}
+
+function updateEvalAlert() {
+  const dangerKeys = ['pensees','espoir'];
+  const dangerVals = { pensees: ['noires','suicidaires'], espoir: ['non','peu'] };
+  let isDanger = false;
+  dangerKeys.forEach(k => {
+    if (dangerVals[k] && dangerVals[k].includes(state.evalData[k])) isDanger = true;
+  });
+  const el = document.getElementById('eval-alert');
+  if (state.evalData.pensees === 'suicidaires') {
+    el.innerHTML = `<div class="alert alert-danger"><span class="alert-icon">🆘</span><div>Vous avez des pensées suicidaires. <strong>Appelez le 3114 maintenant</strong> — gratuit, confidentiel, disponible 24h/24. Vous méritez d'être aidé(e).</div></div>`;
+  } else if (isDanger) {
+    el.innerHTML = `<div class="alert alert-warning"><span class="alert-icon">💛</span><div>Votre état mérite attention. Pensez à contacter un proche ou votre médecin. Les exercices de respiration peuvent aussi vous aider dès maintenant.</div></div>`;
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function saveEval() {
+  const date = new Date().toLocaleString('fr-FR');
+  const saved = JSON.parse(localStorage.getItem('lum_evals') || '[]');
+  saved.unshift({ date, data: {...state.evalData} });
+  if (saved.length > 30) saved.pop();
+  localStorage.setItem('lum_evals', JSON.stringify(saved));
+  alert('✓ Évaluation enregistrée. Prenez soin de vous.');
+}
+
+function renderWarningSignsList() {
+  const container = document.getElementById('warning-signs-list');
+  container.innerHTML = WARNING_SIGNS.map(s => `
+    <div class="alert ${s.level === 'danger' ? 'alert-danger' : 'alert-warning'}" style="margin-bottom:6px;">
+      <span class="alert-icon">${s.icon}</span>
+      <div style="font-size:13px;">${s.text}</div>
+    </div>
+  `).join('');
+}
+
+// ===== BREATHING =====
+let breathInterval = null;
+let breathPhases = [];
+let breathPhaseIdx = 0;
+let breathSecond = 0;
+
+const BREATH_RHYTHMS = {
+  '4-4-4-4': { name: 'Respiration Carrée', desc: '4s inspirez · 4s retenez · 4s expirez · 4s attendez — Équilibre et concentration.' },
+  '4-7-8-0': { name: 'Respiration 4-7-8', desc: '4s inspirez · 7s retenez · 8s expirez — Puissant pour calmer l\'anxiété rapidement.' },
+  '6-0-6-0': { name: 'Cohérence Cardiaque', desc: '6s inspirez · 6s expirez — Régule le rythme cardiaque et réduit le cortisol.' },
+  '4-16-8-0': { name: 'Respiration Conscience ✨', desc: '4s inspirez · 16s retenez · 8s expirez — Technique profonde inspirée de la pranayama. Favorise la détente profonde des muscles et ramène calme et sérénité. Pratiquez 20 respirations au quotidien.' }
+};
+
+function startBreath(inhale, hold1, exhale, hold2) {
+  stopBreath();
+  breathPhases = [];
+  if (inhale) breathPhases.push({ label: 'Inspirez', duration: inhale, scale: 1.4 });
+  if (hold1) breathPhases.push({ label: 'Retenez', duration: hold1, scale: 1.4 });
+  if (exhale) breathPhases.push({ label: 'Expirez', duration: exhale, scale: 0.8 });
+  if (hold2) breathPhases.push({ label: 'Attendez', duration: hold2, scale: 0.8 });
+  breathPhaseIdx = 0;
+  breathSecond = 0;
+  state.breathRunning = true;
+  // Show rhythm info
+  const key = `${inhale}-${hold1}-${exhale}-${hold2}`;
+  const info = BREATH_RHYTHMS[key];
+  const infoEl = document.getElementById('breath-rhythm-info');
+  if (infoEl && info) {
+    infoEl.innerHTML = `<strong>${info.name}</strong> — ${info.desc}`;
+    infoEl.style.display = 'block';
+  }
+  updateBreathUI();
+  breathInterval = setInterval(tickBreath, 1000);
+}
+
+function tickBreath() {
+  breathSecond++;
+  const phase = breathPhases[breathPhaseIdx];
+  if (breathSecond >= phase.duration) {
+    breathSecond = 0;
+    breathPhaseIdx = (breathPhaseIdx + 1) % breathPhases.length;
+  }
+  updateBreathUI();
+}
+
+function updateBreathUI() {
+  const phase = breathPhases[breathPhaseIdx];
+  const remaining = phase.duration - breathSecond;
+  document.getElementById('breath-instruction').textContent = phase.label;
+  document.getElementById('breath-count').textContent = remaining;
+  document.getElementById('breath-phase').textContent = `Cycle en cours`;
+  const circle = document.getElementById('breath-circle');
+  circle.style.transform = `scale(${phase.scale})`;
+  circle.innerHTML = `<span style="font-size:14px; pointer-events:none;">${phase.label}</span>`;
+}
+
+function stopBreath() {
+  clearInterval(breathInterval);
+  breathInterval = null;
+  state.breathRunning = false;
+  document.getElementById('breath-instruction').textContent = 'Prêt à commencer ?';
+  document.getElementById('breath-count').textContent = '—';
+  document.getElementById('breath-phase').textContent = 'Choisissez un rythme';
+  const circle = document.getElementById('breath-circle');
+  circle.style.transform = '';
+  circle.innerHTML = '<span>Commencer</span>';
+  const infoEl = document.getElementById('breath-rhythm-info');
+  if (infoEl) infoEl.style.display = 'none';
+}
+
+// ===== EXERCISE TABS =====
+function switchExTab(tab, btn) {
+  ['respiration','relaxation','memoires'].forEach(t => {
+    document.getElementById('ex-'+t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('#screen-exercices .tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function openExercise(id) {
+  const ex = EXERCISES_CONTENT[id];
+  if (!ex) return;
+  document.getElementById('modal-exercise-content').innerHTML = `
+    <h3 style="margin-bottom:16px;">${ex.title}</h3>
+    ${ex.steps.map((s,i) => `
+      <div style="display:flex; gap:12px; margin-bottom:14px; align-items:flex-start;">
+        <div style="width:28px; height:28px; border-radius:50%; background:var(--sage-pale); color:var(--sage-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;">${i+1}</div>
+        <div style="font-size:14px; color:var(--text); padding-top:4px; line-height:1.6;">${s}</div>
+      </div>
+    `).join('')}
+  `;
+  showModal('modal-exercise');
+}
+
+function closeExercise() {
+  document.getElementById('exercise-content').style.display = 'none';
+}
+
+// ===== MEMORIES =====
+function selectMemEmoji(btn, emoji) {
+  state.memEmoji = emoji;
+  document.querySelectorAll('#ex-memoires .raison-badge').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function saveMemory() {
+  const text = document.getElementById('memory-text').value.trim();
+  if (!text) return;
+  state.memories.unshift({ id: Date.now(), emoji: state.memEmoji, text });
+  if (state.memories.length > 50) state.memories.pop();
+  localStorage.setItem('lum_memories', JSON.stringify(state.memories));
+  document.getElementById('memory-text').value = '';
+  renderMemoriesList();
+}
+
+function renderMemoriesList() {
+  const container = document.getElementById('memories-list');
+  if (!state.memories.length) {
+    container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-light); padding:20px; font-size:13px;">Vos souvenirs positifs apparaîtront ici ✨</div>`;
+    return;
+  }
+  container.innerHTML = state.memories.map(m => `
+    <div class="memory-item">
+      <button class="memory-delete" onclick="deleteMemory(${m.id})">×</button>
+      <span class="memory-emoji">${m.emoji}</span>
+      <div class="memory-text">"${m.text}"</div>
+    </div>
+  `).join('');
+}
+
+function deleteMemory(id) {
+  state.memories = state.memories.filter(m => m.id !== id);
+  localStorage.setItem('lum_memories', JSON.stringify(state.memories));
+  renderMemoriesList();
+}
+
+// ===== PROJECTS =====
+function addProject() {
+  const text = document.getElementById('new-project').value.trim();
+  if (!text) return;
+  state.projects.push({ id: Date.now(), text, done: false });
+  localStorage.setItem('lum_projects', JSON.stringify(state.projects));
+  document.getElementById('new-project').value = '';
+  renderProjectsList();
+}
+
+function toggleProject(id) {
+  const p = state.projects.find(p => p.id === id);
+  if (p) { p.done = !p.done; }
+  localStorage.setItem('lum_projects', JSON.stringify(state.projects));
+  renderProjectsList();
+}
+
+function deleteProject(id) {
+  state.projects = state.projects.filter(p => p.id !== id);
+  localStorage.setItem('lum_projects', JSON.stringify(state.projects));
+  renderProjectsList();
+}
+
+function renderProjectsList() {
+  const container = document.getElementById('projects-list');
+  if (!state.projects.length) {
+    container.innerHTML = '<p style="font-size:13px; color:var(--text-light); text-align:center; padding:20px 0;">Vos projets apparaîtront ici…</p>';
+    document.getElementById('progress-display').innerHTML = '<p style="font-size:13px; color:var(--text-muted);">Ajoutez des projets pour voir votre progression</p>';
+    return;
+  }
+  container.innerHTML = state.projects.map(p => `
+    <div class="project-item">
+      <div class="project-check ${p.done ? 'done' : ''}" onclick="toggleProject(${p.id})">${p.done ? '✓' : ''}</div>
+      <div class="project-text" style="${p.done ? 'text-decoration:line-through; color:var(--text-light);' : ''}">${p.text}</div>
+      <button class="project-delete" onclick="deleteProject(${p.id})">×</button>
+    </div>
+  `).join('');
+  
+  const done = state.projects.filter(p => p.done).length;
+  const total = state.projects.length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progress-display').innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--text-muted); margin-bottom:8px;">
+      <span>${done} / ${total} projets accomplis</span>
+      <span style="font-weight:700; color:var(--sage);">${pct}%</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    ${pct === 100 ? '<p style="font-size:13px; color:var(--sage-deep); margin-top:8px; font-style:italic;">🎉 Bravo ! Tous vos projets sont accomplis.</p>' : ''}
+  `;
+}
+
+// ===== ACTIVITIES =====
+function addActivity() {
+  const name = document.getElementById('new-activity').value.trim();
+  const time = document.getElementById('new-activity-time').value.trim();
+  if (!name) return;
+  state.activities.push({ id: Date.now(), name, time: time || '' });
+  localStorage.setItem('lum_activities', JSON.stringify(state.activities));
+  document.getElementById('new-activity').value = '';
+  document.getElementById('new-activity-time').value = '';
+  renderActivitiesList();
+}
+
+function deleteActivity(id) {
+  state.activities = state.activities.filter(a => a.id !== id);
+  localStorage.setItem('lum_activities', JSON.stringify(state.activities));
+  renderActivitiesList();
+}
+
+function renderActivitiesList() {
+  const container = document.getElementById('activities-list');
+  if (!state.activities.length) {
+    container.innerHTML = '<p style="font-size:13px; color:var(--text-light); text-align:center; padding:16px 0;">Votre plan apparaîtra ici…</p>';
+    return;
+  }
+  const sorted = [...state.activities].sort((a,b) => a.time.localeCompare(b.time));
+  container.innerHTML = sorted.map(a => `
+    <div class="activity-item">
+      <div class="activity-time">${a.time || '—'}</div>
+      <div class="activity-dot"></div>
+      <div style="flex:1;">
+        <div class="activity-name">${a.name}</div>
+      </div>
+      <button class="project-delete" onclick="deleteActivity(${a.id})">×</button>
+    </div>
+  `).join('');
+}
+
+function renderSuggestedActivities() {
+  const container = document.getElementById('suggested-activities');
+  container.innerHTML = SUGGESTED_ACTIVITIES_LIST.map(a => `
+    <button class="raison-badge" onclick="quickAddActivity('${a.replace(/'/g, "\\'")}')">${a}</button>
+  `).join('');
+}
+
+function quickAddActivity(name) {
+  state.activities.push({ id: Date.now(), name, time: '' });
+  localStorage.setItem('lum_activities', JSON.stringify(state.activities));
+  renderActivitiesList();
+}
+
+// ===== CHEMIN TABS =====
+function switchCheminTab(tab, btn) {
+  ['raison','portrait','projets','plan'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('#screen-chemin .tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (tab === 'portrait') renderPortrait();
+}
+
+// ===== IKIGAI =====
+function saveIkigai() {
+  state.ikigai = {
+    aime: document.getElementById('ikigai-aime').value,
+    bon: document.getElementById('ikigai-bon').value,
+    monde: document.getElementById('ikigai-monde').value,
+    raison: document.getElementById('ikigai-raison').value
+  };
+  localStorage.setItem('lum_ikigai', JSON.stringify(state.ikigai));
+  alert('✓ Votre Raison d\'Être a été sauvegardée.');
+}
+
+function loadIkigai() {
+  if (state.ikigai.aime) document.getElementById('ikigai-aime').value = state.ikigai.aime;
+  if (state.ikigai.bon) document.getElementById('ikigai-bon').value = state.ikigai.bon;
+  if (state.ikigai.monde) document.getElementById('ikigai-monde').value = state.ikigai.monde;
+  if (state.ikigai.raison) document.getElementById('ikigai-raison').value = state.ikigai.raison;
+}
+
+// ===== VALUES =====
+function renderValuesGrid() {
+  const container = document.getElementById('values-grid');
+  if (!container) return;
+  container.innerHTML = VALUES_LIST.map(v => `
+    <button class="raison-badge ${state.values.includes(v) ? 'selected' : ''}" onclick="toggleValue(this,'${v}')">${v}</button>
+  `).join('');
+  renderCustomValuesList();
+}
+
+function renderCustomValuesList() {
+  const container = document.getElementById('custom-values-list');
+  if (!container) return;
+  if (!state.customValues.length) {
+    container.innerHTML = '<span style="font-size:12px; color:var(--text-light); font-style:italic;">Vos valeurs personnelles apparaîtront ici…</span>';
+    return;
+  }
+  container.innerHTML = state.customValues.map(v => `
+    <span style="display:inline-flex; align-items:center; gap:5px; background:var(--teal-pale); color:var(--teal); border:1.5px solid var(--teal-light); border-radius:50px; padding:5px 12px; font-size:13px; font-weight:600;">
+      ${v}
+      <button onclick="deleteCustomValue('${v.replace(/'/g, "\\'")}')" style="background:none; border:none; color:var(--teal); cursor:pointer; font-size:15px; line-height:1; padding:0; margin-left:2px;" title="Supprimer">×</button>
+    </span>
+  `).join('');
+}
+
+function addCustomValue() {
+  const input = document.getElementById('custom-value-input');
+  const raw = input.value.trim();
+  if (!raw) return;
+  // Support multiple values separated by commas
+  const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+  let added = false;
+  parts.forEach(val => {
+    if (!state.customValues.includes(val) && !VALUES_LIST.includes(val)) {
+      state.customValues.push(val);
+      added = true;
+    }
+  });
+  input.value = '';
+  if (added) renderCustomValuesList();
+}
+
+function deleteCustomValue(val) {
+  state.customValues = state.customValues.filter(v => v !== val);
+  renderCustomValuesList();
+}
+
+function toggleValue(btn, val) {
+  btn.classList.toggle('selected');
+  if (state.values.includes(val)) state.values = state.values.filter(v => v !== val);
+  else state.values.push(val);
+}
+
+function saveValues() {
+  localStorage.setItem('lum_values', JSON.stringify(state.values));
+  localStorage.setItem('lum_customValues', JSON.stringify(state.customValues));
+  // Confirmation visuelle sans alert bloquant
+  const btn = document.querySelector('[onclick="saveValues()"]');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Valeurs sauvegardées !';
+    btn.style.background = 'var(--sage)';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.style.color = ''; }, 2000);
+  }
+}
+
+// ===== CONTACTS =====
+function openAddContact(editId) {
+  document.getElementById('contact-name').value = '';
+  document.getElementById('contact-phone').value = '';
+  document.getElementById('contact-role').value = 'ami(e)';
+  document.getElementById('contact-edit-id').value = '';
+  document.getElementById('modal-add-contact-title').textContent = 'Ajouter un proche';
+  document.getElementById('save-contact-btn').textContent = '+ Ajouter ce contact';
+  if (editId) {
+    const c = state.contacts.find(c => c.id === editId);
+    if (c) {
+      document.getElementById('contact-name').value = c.name;
+      document.getElementById('contact-phone').value = c.phone;
+      document.getElementById('contact-role').value = c.role;
+      document.getElementById('contact-edit-id').value = editId;
+      document.getElementById('modal-add-contact-title').textContent = 'Modifier ce proche';
+      document.getElementById('save-contact-btn').textContent = '✓ Sauvegarder les modifications';
+    }
+  }
+  showModal('modal-add-contact');
+}
+
+function cancelAddContact() {
+  closeModal('modal-add-contact');
+  populateModalContacts();
+  showModal('modal-contacts');
+}
+
+function saveContact() {
+  const name = document.getElementById('contact-name').value.trim();
+  const phone = document.getElementById('contact-phone').value.trim();
+  const role = document.getElementById('contact-role').value;
+  const editId = document.getElementById('contact-edit-id').value;
+  if (!name || !phone) {
+    const nf = document.getElementById('contact-name');
+    const pf = document.getElementById('contact-phone');
+    if (!name) { nf.style.borderColor = 'var(--red)'; nf.focus(); }
+    else { pf.style.borderColor = 'var(--red)'; pf.focus(); }
+    setTimeout(() => { nf.style.borderColor = ''; pf.style.borderColor = ''; }, 2000);
+    return;
+  }
+  if (editId) {
+    const idx = state.contacts.findIndex(c => c.id === Number(editId));
+    if (idx >= 0) state.contacts[idx] = { id: Number(editId), name, phone, role };
+  } else {
+    state.contacts.push({ id: Date.now(), name, phone, role });
+  }
+  localStorage.setItem('lum_contacts', JSON.stringify(state.contacts));
+  closeModal('modal-add-contact');
+  renderContactsList();
+  populateModalContacts();
+  showModal('modal-contacts');
+}
+
+function deleteContactFromModal(id) {
+  if (!confirm('Supprimer ce proche ?')) return;
+  state.contacts = state.contacts.filter(c => c.id !== id);
+  localStorage.setItem('lum_contacts', JSON.stringify(state.contacts));
+  renderContactsList();
+  populateModalContacts();
+  if (!state.contacts.length) closeModal('modal-contacts');
+}
+
+function deleteContact(id) {
+  state.contacts = state.contacts.filter(c => c.id !== id);
+  localStorage.setItem('lum_contacts', JSON.stringify(state.contacts));
+  renderContactsList();
+  populateModalContacts();
+}
+
+function renderContactsList() {
+  const container = document.getElementById('my-contacts');
+  if (!container) return;
+  if (!state.contacts.length) {
+    container.innerHTML = '<p style="font-size:13px; color:var(--text-light); padding:10px 0;">Aucun proche ajouté pour l\'instant.</p>';
+    return;
+  }
+  container.innerHTML = state.contacts.map(c => `
+    <div class="contact-item">
+      <div class="contact-avatar">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="contact-info">
+        <div class="contact-name">${c.name}</div>
+        <div class="contact-role">${c.role} · ${c.phone}</div>
+      </div>
+      <a href="tel:${c.phone.replace(/\s/g,'')}" class="contact-call">📞 Appeler</a>
+      <button onclick="deleteContact(${c.id})" style="background:none;border:none;color:var(--text-light);cursor:pointer;margin-left:6px;font-size:16px;" title="Supprimer">×</button>
+    </div>
+  `).join('');
+}
+
+function populateModalContacts() {
+  const container = document.getElementById('modal-contacts-list');
+  const emptyEl = document.getElementById('modal-contacts-empty');
+  if (!container) return;
+  if (emptyEl) emptyEl.style.display = state.contacts.length === 0 ? 'block' : 'none';
+  const fixedHTML = `
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.7px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">Lignes d'urgence</div>
+    <div class="contact-item" style="padding:10px 0;">
+      <div class="contact-avatar" style="background:var(--red-pale);color:var(--red);font-size:14px;">📞</div>
+      <div class="contact-info"><div class="contact-name">Prévention Suicide — 3114</div><div class="contact-role">Gratuit 24h/24 · Confidentiel</div></div>
+      <a href="tel:3114" class="contact-call" style="background:var(--red);">Appeler</a>
+    </div>
+    <div class="contact-item" style="padding:10px 0;">
+      <div class="contact-avatar" style="background:var(--red-pale);color:var(--red);font-size:14px;">🚑</div>
+      <div class="contact-info"><div class="contact-name">SAMU</div><div class="contact-role">Urgence médicale</div></div>
+      <a href="tel:15" class="contact-call" style="background:var(--red);">Appeler</a>
+    </div>
+  `;
+  const personalHTML = state.contacts.length ? `
+    <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.7px;font-weight:700;color:var(--text-muted);margin:14px 0 8px;">Mes proches</div>
+    ${state.contacts.map(c => `
+      <div class="contact-item" style="padding:10px 0;">
+        <div class="contact-avatar">${c.name.charAt(0).toUpperCase()}</div>
+        <div class="contact-info">
+          <div class="contact-name">${c.name}</div>
+          <div class="contact-role">${c.role} · ${c.phone}</div>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;flex-shrink:0;">
+          <a href="tel:${c.phone.replace(/\s/g,'')}" class="contact-call" style="padding:7px 10px;">📞</a>
+          <button onclick="openAddContact(${c.id})" style="background:var(--sage-pale);border:1px solid var(--border);color:var(--sage-deep);border-radius:50px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:Nunito,sans-serif;font-weight:600;" title="Modifier">✏️</button>
+          <button onclick="deleteContactFromModal(${c.id})" style="background:var(--red-pale);border:1px solid #f0b0b0;color:var(--red);border-radius:50px;padding:6px 10px;font-size:13px;cursor:pointer;font-weight:700;" title="Supprimer">×</button>
+        </div>
+      </div>
+    `).join('')}
+  ` : '';
+  container.innerHTML = fixedHTML + personalHTML;
+}
+
+// ===== EMERGENCY LINES =====
+function renderEmergencyLines() {
+  const container = document.getElementById('emergency-lines');
+  container.innerHTML = EMERGENCY_LINES_DATA.map(l => `
+    <div style="display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border);">
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:center; gap:7px; margin-bottom:3px; flex-wrap:wrap;">
+          <span style="font-weight:700; font-size:14px; color:var(--text);">${l.name}</span>
+          <span style="font-size:10px; font-weight:700; letter-spacing:0.6px; background:${l.color}18; color:${l.color}; border-radius:50px; padding:2px 8px;">${l.badge}</span>
+        </div>
+        <div style="font-size:20px; font-weight:800; color:${l.color}; font-family:'Nunito',sans-serif; letter-spacing:0.5px; margin-bottom:3px;">${l.number}</div>
+        <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">${l.desc}</div>
+      </div>
+      <a href="tel:${l.number.replace(/[\s]/g,'')}" class="contact-call" style="background:${l.color}; flex-shrink:0; padding:10px 14px; font-size:13px;">
+        📞 Appeler
+      </a>
+    </div>
+  `).join('');
+}
+
+// ===== INFO ACCORDION =====
+function renderInfoAccordion() {
+  const container = document.getElementById('info-accordion');
+  container.innerHTML = INFO_SECTIONS.map((s, i) => `
+    <div style="border-bottom:1px solid var(--border);">
+      <button onclick="toggleAccordion(${i})" style="width:100%; text-align:left; background:none; border:none; padding:12px 0; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:Nunito,sans-serif;">
+        <span style="font-size:14px; font-weight:700; color:var(--text);">${s.title}</span>
+        <span id="acc-icon-${i}" style="color:var(--text-muted); font-size:18px;">+</span>
+      </button>
+      <div id="acc-content-${i}" style="display:none; font-size:13.5px; color:var(--text-muted); padding-bottom:14px; line-height:1.7;">${s.content}</div>
+    </div>
+  `).join('');
+}
+
+function toggleAccordion(i) {
+  const content = document.getElementById('acc-content-'+i);
+  const icon = document.getElementById('acc-icon-'+i);
+  const isOpen = content.style.display !== 'none';
+  content.style.display = isOpen ? 'none' : 'block';
+  icon.textContent = isOpen ? '+' : '−';
+}
+
+// ===== SMART MODAL OPENERS =====
+function openMonProche() {
+  populateModalContacts();
+  if (!state.contacts.length) {
+    // No contacts yet — show add form directly
+    showModal('modal-add-contact');
+  } else {
+    showModal('modal-contacts');
+  }
+}
+
+function showModal(id) {
+  if (id === 'modal-profile') {
+    const p = state.profile || {};
+    const isFirstVisit = !p.prenom;
+    // Welcome banner
+    const fv = document.getElementById('profile-first-visit');
+    const title = document.getElementById('profile-modal-title');
+    if (fv) fv.style.display = isFirstVisit ? 'block' : 'none';
+    if (title) title.textContent = isFirstVisit ? 'Créer mon profil' : 'Modifier mon profil';
+    // Always re-fill the form fields with current saved values
+    const preEl = document.getElementById('profile-prenom');
+    const ageEl = document.getElementById('profile-age');
+    const motEl = document.getElementById('profile-motto');
+    const affEl = document.getElementById('profile-affirmation');
+    if (preEl) preEl.value = p.prenom || '';
+    if (ageEl) ageEl.value = p.age || '';
+    if (motEl) motEl.value = p.motto || '';
+    if (affEl) affEl.value = p.affirmation || '';
+    // Update avatar display inside modal
+    const mavEl = document.getElementById('modal-profile-avatar');
+    if (mavEl) { mavEl.style.background = getAvatarBg(); mavEl.textContent = getInitials(); }
+    const mdnEl = document.getElementById('modal-profile-name-display');
+    if (mdnEl) mdnEl.textContent = p.prenom || 'Votre prénom';
+    // Highlight selected avatar color
+    document.querySelectorAll('.avatar-color-opt').forEach(e => {
+      e.style.borderColor = e.dataset.color === state.avatarColor ? '#555' : 'transparent';
+    });
+  }
+  const el = document.getElementById(id);
+  if (el) el.classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close modal on backdrop click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ===== PORTRAIT =====
+const FORCES_LIST = [
+  "💡 Créatif(ve)","🤝 Empathique","💪 Courageux(se)","🌱 Résilient(e)","❤️ Généreux(se)",
+  "🔍 Curieux(se)","🎯 Déterminé(e)","🌟 Enthousiaste","🧘 Patient(e)","🤗 Bienveillant(e)",
+  "💬 À l'écoute","📚 Apprenant(e)","🌊 Adaptable","🛡 Protecteur(trice)","🌸 Sensible"
+];
+
+function renderForcesGrid() {
+  const c = document.getElementById('forces-grid');
+  if (!c) return;
+  c.innerHTML = FORCES_LIST.map(f => `
+    <button class="force-badge ${state.forces.includes(f) ? 'selected' : ''}" onclick="toggleForce(this,'${f.replace(/'/g,"\\'")}')">${f}</button>
+  `).join('');
+}
+
+function toggleForce(btn, val) {
+  btn.classList.toggle('selected');
+  if (state.forces.includes(val)) state.forces = state.forces.filter(v => v !== val);
+  else state.forces.push(val);
+}
+
+function saveForces() {
+  const custom = document.getElementById('force-custom').value.trim();
+  if (custom) {
+    custom.split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
+      if (!state.forces.includes(s)) state.forces.push(s);
+    });
+    document.getElementById('force-custom').value = '';
+  }
+  localStorage.setItem('lum_forces', JSON.stringify(state.forces));
+  renderForcesGrid();
+  renderPortrait();
+  alert('✓ Vos forces ont été sauvegardées. Vous êtes bien plus fort(e) que vous ne le pensez !');
+}
+
+function addFierté() {
+  const text = document.getElementById('new-fierté').value.trim();
+  if (!text) return;
+  state.fiertés.unshift({ id: Date.now(), text });
+  if (state.fiertés.length > 30) state.fiertés.pop();
+  localStorage.setItem('lum_fiertés', JSON.stringify(state.fiertés));
+  document.getElementById('new-fierté').value = '';
+  renderFiertésList();
+}
+
+function renderFiertésList() {
+  const c = document.getElementById('fiertés-list');
+  if (!c) return;
+  if (!state.fiertés.length) {
+    c.innerHTML = '<p style="font-size:13px;color:var(--text-light);padding:10px 0;">Vos réussites apparaîtront ici… 🌟</p>';
+    return;
+  }
+  c.innerHTML = state.fiertés.map(f => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:18px;">🏆</span>
+      <span style="font-size:14px;flex:1;color:var(--text);">${f.text}</span>
+      <button onclick="deleteFierté(${f.id})" style="background:none;border:none;color:var(--text-light);cursor:pointer;font-size:16px;">×</button>
+    </div>
+  `).join('');
+}
+
+function deleteFierté(id) {
+  state.fiertés = state.fiertés.filter(f => f.id !== id);
+  localStorage.setItem('lum_fiertés', JSON.stringify(state.fiertés));
+  renderFiertésList();
+}
+
+function saveLetter() {
+  state.letter = document.getElementById('letter-text').value;
+  localStorage.setItem('lum_letter', state.letter);
+  alert('💌 Votre lettre a été sauvegardée avec tendresse.');
+}
+
+function updateStreak() {
+  const today = new Date().toDateString();
+  const lastVisit = localStorage.getItem('lum_lastVisit');
+  let streak = parseInt(localStorage.getItem('lum_streak') || '0');
+  let totalDays = parseInt(localStorage.getItem('lum_totalDays') || '0');
+  if (lastVisit !== today) {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+    if (lastVisit === yesterday.toDateString()) { streak++; }
+    else if (!lastVisit) { streak = 1; }
+    else { streak = 1; }
+    totalDays++;
+    localStorage.setItem('lum_lastVisit', today);
+    localStorage.setItem('lum_streak', streak);
+    localStorage.setItem('lum_totalDays', totalDays);
+  }
+  const sd = document.getElementById('streak-display');
+  const td = document.getElementById('total-days-display');
+  if (sd) sd.textContent = `🔥 ${streak} jour${streak>1?'s':''} d'affilée`;
+  if (td) td.textContent = totalDays;
+}
+
+function renderPortrait() {
+  const p = state.profile;
+  // Avatar
+  applyAvatarEverywhere();
+  // Name
+  const pName = document.getElementById('portrait-name');
+  if (pName) pName.textContent = p.prenom || 'Votre prénom';
+  // Motto
+  const pMotto = document.getElementById('portrait-motto-display');
+  if (pMotto) pMotto.textContent = p.motto || (p.age ? `${p.age}` : '');
+  // Raison d'être
+  const pRaison = document.getElementById('portrait-raison-display');
+  if (pRaison) {
+    if (state.ikigai && state.ikigai.raison) {
+      pRaison.textContent = `✨ ${state.ikigai.raison}`;
+      pRaison.style.display = '';
+    } else {
+      pRaison.style.display = 'none';
+    }
+  }
+  // Forces
+  renderForcesGrid();
+  // Fiertés
+  renderFiertésList();
+  // Letter
+  const lt = document.getElementById('letter-text');
+  if (lt && state.letter) lt.value = state.letter;
+  // Streak
+  updateStreak();
+}
+
+// ===== SETTINGS =====
+function saveName() {
+  state.name = document.getElementById('settings-name').value.trim();
+  localStorage.setItem('lum_name', state.name);
+  if (state.profile) { state.profile.prenom = state.name; localStorage.setItem('lum_profile', JSON.stringify(state.profile)); }
+  updateDisplayName();
+  applyAvatarEverywhere();
+  refreshProfileUI();
+  alert('✓ Prénom sauvegardé.');
+}
+
+function confirmClearData() {
+  if (confirm('Effacer TOUTES vos données ? Cette action est irréversible.')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// ===== START =====
+init();
+
+// ===== ENREGISTREMENT DU SERVICE WORKER (PWA) =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
